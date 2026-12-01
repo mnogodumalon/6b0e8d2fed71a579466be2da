@@ -1,0 +1,54 @@
+Baue mir bitte ein Programm für meine Arbeit. Ich beschreibe dir,
+wie ich heute arbeite. Du übersetzt das in eine Anwendung.
+1. WER ICH BIN UND WAS ICH TUE
+Ich bin Disponentin in einem Servicebetrieb mit etwa 40 Leuten (Wartung, Reparatur,
+Reinigung bei Firmenkunden). Ich entscheide jeden Tag, wer wann zu welchem Kunden
+fährt, und ich behalte im Blick, ob das Geld auch reinkommt.
+2. WOMIT ICH HEUTE ARBEITE
+Excel-Tabellen, ein Wandkalender und viele Anrufe. Das Problem: Jeder hat seine
+eigene Version. Wenn ich krank bin, findet keiner was. Doppelbuchungen passieren
+immer wieder, und ich merke erst am Morgen, dass jemand an zwei Orten sein soll.
+Und die Geldplanung mache ich nur nach Gefühl.
+3. WORUM ES GEHT
+Kunden: Firmenname, Ansprechpartner, Telefon, E-Mail, Adresse, in welcher Währung
+wir abrechnen (Euro, Schweizer Franken, Zloty), und vereinbartes Zahlungsziel
+(z. B. 30 Tage).
+Mitarbeiter: Name, Telefon, in welchem Team, Qualifikationen, spricht Deutsch
+oder Englisch, ob aktuell aktiv.
+Teams mit einem Teamleiter.
+Aufträge: Was ist zu tun, für welchen Kunden, ab wann bis wann, was ist vereinbart (Preis), Unterlagen und Fotos dazu.
+Einsätze: Welcher Mitarbeiter ist wann bei welchem Auftrag (Beginn und Ende).
+Tatsächliche Zeiten: Wann war er wirklich da, wann fertig.
+Rechnungen: Betrag, Datum, wann fällig, wann bezahlt, die Rechnung als PDF.
+Pflicht: Jeder Einsatz braucht einen Auftrag, einen Mitarbeiter und Beginn/Ende.
+4. WIE EIN AUFTRAG ABLÄUFT
+Der Kunde fragt an, ich lege den Auftrag an (Status „Anfrage"). Wenn er zusagt,
+plane ich Mitarbeiter ein („Geplant"). Der Teamleiter bestätigt für sein Team.
+Der Mitarbeiter macht den Einsatz und trägt Beginn und Ende ein. Danach schreibt
+die Buchhaltung die Rechnung, und wir warten aufs Geld. Der Auftrag ist „Abgeschlossen", wenn die Rechnung bezahlt ist.
+5. WER MIT DEM PROGRAMM ARBEITEN SOLL
+Planer (wie ich): planen Einsätze und Aufträge, sehen alles.
+Teamleiter: sehen nur ihr eigenes Team, können Einsätze bestätigen.
+Geschäftsführung: sieht alles und die Kennzahlen, ändert nichts im Tagesgeschäft.
+Buchhaltung: sieht Aufträge und Rechnungen, schreibt Rechnungen, sieht die
+Geldprognose.
+Admin: pflegt Kunden, Mitarbeiter, Währungen und Einstellungen.
+Die internen Stundensätze der Mitarbeiter sollen nur Geschäftsführung und Buchhaltung sehen.
+6. WAS ICH MORGENS SEHEN MÖCHTE
+Eine Tafel, wer heute und diese Woche wo eingeteilt ist, mit freien Leuten erkennbar. Ich will Einsätze mit der Maus verschieben können, auch am Handy.
+Oben eine Warnung, wenn jemand doppelt eingeplant ist oder eine Rechnung überfällig ist, mit Namen und einem Knopf zum Lösen. Dazu die Aufträge als Tafel mit Spalten (Anfrage, Geplant, In Arbeit, Abgeschlossen) und ein Diagramm: Wann kommt in den nächsten 12 Wochen wie viel Geld rein? Und wenn man auf einen Auftrag klickt, will ich alles dazu auf einen Blick: Einsätze, Rechnungen, Dokumente, und gleich etwas hinzufügen können.
+7. WAS VON ALLEIN PASSIEREN SOLL
+- Wann Kunden wirklich zahlen: Manche zahlen immer 2 Wochen nach Zahlungsziel.
+  Das Programm soll aus den bisherigen Rechnungen lernen, wie lange ein Kunde im Schnitt zu spät zahlt, und damit ausrechnen, wann das Geld wahrscheinlich kommt. Fremdwährungen in Euro umrechnen.
+- Jeden Montag um 8 Uhr eine E-Mail an mich: Geld der nächsten 8 Wochen, überfällige Rechnungen, Doppelbuchungen.
+- Rechnungen, die ich als Foto bekomme, sollen sich selbst ausfüllen.
+- Auf Knopfdruck: den aktuellen Plan „einfrieren" und später mit dem verglichen werden, was tatsächlich passiert ist (Stunden und Umsatz).
+  Daraus ein PDF-Bericht, wie gut wir planen. Das ist optional, nicht jeder soll es nutzen müssen.
+8. WAS NIE PASSIEREN DARF
+Eine Person darf nie zur gleichen Zeit an zwei Orten eingeplant sein. Kein Einsatz für jemanden, der nicht mehr aktiv ist. Kein Auftrag ohne Kunde.
+Ein eingefrorener Plan darf nachträglich nicht geändert werden.
+9. BESONDERHEITEN
+Mehrere von uns arbeiten gleichzeitig, und alle sollen Änderungen sofort sehen.
+Jeder soll das Programm in seiner Sprache sehen (Deutsch oder Englisch), und das soll für ihn gespeichert bleiben. Die Daten sind vertraulich: Die Anmeldung soll besonders sicher sein, am liebsten mit einem zweiten Faktor, und die Daten verschlüsselt. Für die Besprechung am Morgen hätte ich gern eine große Ansicht für den Beamer.
+10. WAS FÜR MICH EIN ERFOLG WÄRE
+Ich weiß morgens in 2 Minuten, was ansteht. Keine Doppelbuchungen mehr. Ich kann der Geschäftsführung sagen, wie viel Geld in den nächsten Wochen kommt, ohne stundenlang zu rechnen. Und wenn ich krank bin, kann jeder anderer Planer sofort übernehmen.
