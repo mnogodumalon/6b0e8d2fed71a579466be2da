@@ -52,10 +52,10 @@ There is NO `@/config/appIds`, no `@/config/lookupOptions` and no
 createRecordUrl from the service. Note the lowercase `l` in the service path.
 
 - Teams (teams): teamname!^[string/text], teamleiter_vorname!^[string/text] "Vorname Teamleiter", teamleiter_nachname!^[string/text] "Nachname Teamleiter", teamleiter_telefon^[string/tel] "Telefon Teamleiter", teamleiter_email^[string/email] "E-Mail Teamleiter"
-  ≡ 3 records at build time
+  ≡ 8 records at build time
   ⚙ getTeams() · getTeam(id) · createTeam(fields) · updateTeam(id, fields) · deleteTeam(id) · queryTeams({ filter, orderby, limit, offset, fields }) · countTeams(filter?)
 - Mitarbeiter (mitarbeiter): vorname!^[string/text], nachname!^[string/text], telefon^[string/tel], team^[applookup/select], qualifikationen^[multiplelookup/checkbox: wartung|reparatur|reinigung], sprachen[multiplelookup/checkbox: deutsch|englisch], aktiv[bool] "Aktuell aktiv", rolle![lookup/select: mitarbeiter|planer|teamleiter|geschaeftsfuehrung|buchhaltung|admin], oberflaechensprache[lookup/radio: de=Deutsch|en=Englisch] "Sprache der Oberfläche", stundensatz[number] "Interner Stundensatz (nur Geschäftsführung und Buchhaltung)"
-  ≡ 3 records at build time
+  ≡ 8 records at build time
   · qualifikationen: Arbitrary number of selected options out of multiple available ones. The available options are defined in the `lookup_data` attribute of this control. The field value will be a list of keys from this `lookup_data` attribute. Displayed as multiple checkbox fields in HTML pages.
   · sprachen: Arbitrary number of selected options out of multiple available ones. The available options are defined in the `lookup_data` attribute of this control. The field value will be a list of keys from this `lookup_data` attribute. Displayed as multiple checkbox fields in HTML pages.
   ◈ rolle → choice (6 options, ChoiceGroup) · oberflaechensprache → choice (2 options, ChoiceGroup) · team → record (teams, EntitySelectStep)
@@ -63,21 +63,21 @@ createRecordUrl from the service. Note the lowercase `l` in the service path.
   ✚ EnrichedMitarbeiter adds ONLY teamName — via enrichMitarbeiter(mitarbeiter, { teamsMap }), all maps required
   → team links to app_id 6b0e8cfb67888ad4cbbef311
 - Kunden (kunden): firmenname!^[string/text], ansprechpartner_vorname^[string/text] "Vorname Ansprechpartner", ansprechpartner_nachname^[string/text] "Nachname Ansprechpartner", telefon^[string/tel], email^[string/email] "E-Mail", strasse[string/text], hausnummer[string/text], plz[string/text] "Postleitzahl", ort[string/text], waehrung![lookup/radio: eur=Euro|chf=Schweizer Franken|pln=Zloty] "Abrechnungswährung", zahlungsziel_tage![number] "Zahlungsziel in Tagen"
-  ≡ 3 records at build time
+  ≡ 8 records at build time
   ◈ waehrung → choice (3 options, ChoiceGroup)
   ⚙ getKunden() · getKundenEntry(id) · createKundenEntry(fields) · updateKundenEntry(id, fields) · deleteKundenEntry(id) · queryKunden({ filter, orderby, limit, offset, fields }) · countKunden(filter?)
 - Wechselkurse (wechselkurse): waehrung!^[lookup/select: chf=Schweizer Franken|pln=Zloty], kurs_zu_euro!^[number] "Kurs zu Euro (1 Einheit in Euro)", gueltig_ab!^[date/date]
-  ≡ 3 records at build time
+  ≡ 8 records at build time
   ◈ waehrung → choice (2 options, ChoiceGroup)
   ⚙ getWechselkurse() · getWechselkurseEntry(id) · createWechselkurseEntry(fields) · updateWechselkurseEntry(id, fields) · deleteWechselkurseEntry(id) · queryWechselkurse({ filter, orderby, limit, offset, fields }) · countWechselkurse(filter?)
 - Aufträge (auftraege): titel!^[string/text], beschreibung^[string/textarea] "Was ist zu tun?", kunde!^[applookup/select], beginn^[date/date] "Ab wann", ende^[date/date] "Bis wann", preis[number] "Vereinbarter Preis", status![lookup/select: anfrage|geplant|in_arbeit|abgeschlossen]
-  ≡ 3 records at build time
+  ≡ 11 records at build time
   ◈ beginn+ende → range candidate — YOU decide in .intents-staging/occupancy.json whether it is a stay, which applookup is the booked resource, which status keys do not occupy (AvailabilityRangePicker, form.range; blocked = occupancyFor()) · status → choice (4 options, ChoiceGroup) · kunde → record (kunden, EntitySelectStep)
   ⚙ getAuftraege() · getAuftraegeEntry(id) · createAuftraegeEntry(fields) · updateAuftraegeEntry(id, fields) · deleteAuftraegeEntry(id) · queryAuftraege({ filter, orderby, limit, offset, fields }) · countAuftraege(filter?)
   ✚ EnrichedAuftraege adds ONLY kundeName — via enrichAuftraege(auftraege, { kundenMap }), all maps required
   → kunde links to app_id 6b0e8d03b5598450105e78ba
 - Einsätze (einsaetze): auftrag!^[applookup/select], mitarbeiter!^[applookup/select], geplanter_beginn!^[date/datetimeminute], geplantes_ende!^[date/datetimeminute], bestaetigt^[bool] "Vom Teamleiter bestätigt", tatsaechlicher_beginn[date/datetimeminute], tatsaechliches_ende[date/datetimeminute], bemerkung[string/textarea]
-  ≡ 3 records at build time
+  ≡ 61 records at build time
   · geplanter_beginn: A specific moment in time consisting of year, month, day, hour and minute (or `null`/`None`) The field value will be a string in the format `<YYYY>-<MM>-<DD>T<HH>:<MM>` (or `null`/`None`). For example: `2000-02-29T11:30`. For `POST`/`PUT`/`PATCH` requests the REST API uses a liberal parsing approach so that strings like `2026`, `February 29, 2000 12:34 MEST`, `letztes Jahr` etc. will be accepted as value datetime values. However this runs the risk of parsing ambiguous values incorrectly. To ensure reliable parsing it is best to use the canonical format specified above.
   · geplantes_ende: A specific moment in time consisting of year, month, day, hour and minute (or `null`/`None`) The field value will be a string in the format `<YYYY>-<MM>-<DD>T<HH>:<MM>` (or `null`/`None`). For example: `2000-02-29T11:30`. For `POST`/`PUT`/`PATCH` requests the REST API uses a liberal parsing approach so that strings like `2026`, `February 29, 2000 12:34 MEST`, `letztes Jahr` etc. will be accepted as value datetime values. However this runs the risk of parsing ambiguous values incorrectly. To ensure reliable parsing it is best to use the canonical format specified above.
   · tatsaechlicher_beginn: A specific moment in time consisting of year, month, day, hour and minute (or `null`/`None`) The field value will be a string in the format `<YYYY>-<MM>-<DD>T<HH>:<MM>` (or `null`/`None`). For example: `2000-02-29T11:30`. For `POST`/`PUT`/`PATCH` requests the REST API uses a liberal parsing approach so that strings like `2026`, `February 29, 2000 12:34 MEST`, `letztes Jahr` etc. will be accepted as value datetime values. However this runs the risk of parsing ambiguous values incorrectly. To ensure reliable parsing it is best to use the canonical format specified above.
@@ -88,13 +88,13 @@ createRecordUrl from the service. Note the lowercase `l` in the service path.
   → auftrag links to app_id 6b0e8d044056bf32a650388a
   → mitarbeiter links to app_id 6b0e8d0204764ffa6a58e635
 - Rechnungen (rechnungen): auftrag!^[applookup/select], rechnungsnummer^[string/text], betrag!^[number], waehrung!^[lookup/radio: eur=Euro|chf=Schweizer Franken|pln=Zloty], rechnungsdatum!^[date/date], faellig_am![date/date], bezahlt_am[date/date], rechnung_pdf[file] "Rechnung als PDF"
-  ≡ 3 records at build time
+  ≡ 8 records at build time
   ◈ waehrung → choice (3 options, ChoiceGroup) · auftrag → record (auftraege, EntitySelectStep)
   ⚙ getRechnungen() · getRechnungenEntry(id) · createRechnungenEntry(fields) · updateRechnungenEntry(id, fields) · deleteRechnungenEntry(id) · queryRechnungen({ filter, orderby, limit, offset, fields }) · countRechnungen(filter?)
   ✚ EnrichedRechnungen adds ONLY auftragName — via enrichRechnungen(rechnungen, { auftraegeMap }), all maps required
   → auftrag links to app_id 6b0e8d044056bf32a650388a
 - Eingefrorene Pläne (eingefrorene_plaene): bezeichnung!^[string/text], zeitraum_von!^[date/date], zeitraum_bis!^[date/date], eingefroren_am^[date/datetimeminute], eingefroren^[bool] "Plan eingefroren (danach nicht mehr änderbar)", geplante_stunden[number], geplanter_umsatz[number] "Geplanter Umsatz in Euro", tatsaechliche_stunden[number], tatsaechlicher_umsatz[number] "Tatsächlicher Umsatz in Euro", bericht_pdf[file] "Bericht als PDF"
-  ≡ 3 records at build time
+  ≡ 8 records at build time
   · eingefroren_am: A specific moment in time consisting of year, month, day, hour and minute (or `null`/`None`) The field value will be a string in the format `<YYYY>-<MM>-<DD>T<HH>:<MM>` (or `null`/`None`). For example: `2000-02-29T11:30`. For `POST`/`PUT`/`PATCH` requests the REST API uses a liberal parsing approach so that strings like `2026`, `February 29, 2000 12:34 MEST`, `letztes Jahr` etc. will be accepted as value datetime values. However this runs the risk of parsing ambiguous values incorrectly. To ensure reliable parsing it is best to use the canonical format specified above.
   ◈ zeitraum_von+zeitraum_bis → range candidate — YOU decide in .intents-staging/occupancy.json whether it is a stay, which applookup is the booked resource, which status keys do not occupy (AvailabilityRangePicker, form.range; blocked = occupancyFor())
   ⚙ getEingefrorenePlaene() · getEingefrorenePlaeneEntry(id) · createEingefrorenePlaeneEntry(fields) · updateEingefrorenePlaeneEntry(id, fields) · deleteEingefrorenePlaeneEntry(id) · queryEingefrorenePlaene({ filter, orderby, limit, offset, fields }) · countEingefrorenePlaene(filter?)

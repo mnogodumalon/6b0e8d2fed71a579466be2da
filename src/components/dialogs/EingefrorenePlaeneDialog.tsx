@@ -13,7 +13,7 @@
  *  ✓ useState<EingefrorenePlaeneDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { EingefrorenePlaene } from '@/types/app';
+import type { EingefrorenePlaene, CreateEingefrorenePlaene } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, uploadFile, getUserProfile } from '@/services/livingAppsService';
 import {
@@ -73,7 +73,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
   }, [fields, normalizedDefaults]);
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {};
+  const PLAN_CREATE_PRESETS: Partial<CreateEingefrorenePlaene> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['bezeichnung', 'zeitraum_von', 'zeitraum_bis'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -309,7 +309,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
         <Label htmlFor="bezeichnung">{labelFor('bezeichnung')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="bezeichnung"
-          placeholder="z. B. Wochenplan KW 12"
+          placeholder=""
           value={fields.bezeichnung ?? ''}
           onChange={e => setFields(f => ({ ...f, bezeichnung: e.target.value }))}
           required
@@ -324,7 +324,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
         <Label htmlFor="zeitraum_von">{labelFor('zeitraum_von')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="zeitraum_von"
-          placeholder="Wann beginnt der Zeitraum?"
+          placeholder=""
           mode="date"
           value={fields.zeitraum_von ?? null}
           onChange={v => setFields(f => ({ ...f, zeitraum_von: v ?? undefined }))}
@@ -340,7 +340,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
         <Label htmlFor="zeitraum_bis">{labelFor('zeitraum_bis')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="zeitraum_bis"
-          placeholder="Wann endet der Zeitraum?"
+          placeholder=""
           mode="date"
           value={fields.zeitraum_bis ?? null}
           onChange={v => setFields(f => ({ ...f, zeitraum_bis: v ?? undefined }))}
@@ -356,7 +356,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
         <Label htmlFor="eingefroren_am">{labelFor('eingefroren_am')}</Label>
         <DatePicker
           id="eingefroren_am"
-          placeholder="Wann wurde eingefroren?"
+          placeholder=""
           mode="datetime"
           value={fields.eingefroren_am ?? null}
           onChange={v => setFields(f => ({ ...f, eingefroren_am: v ?? undefined }))}
@@ -385,7 +385,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'geplante_stunden')}
-          placeholder="z. B. 160"
+          placeholder=""
           value={fields.geplante_stunden !== undefined ? fields.geplante_stunden : (computedValues['geplante_stunden'] ?? '')}
           onChange={e => setFields(f => ({ ...f, geplante_stunden: clampNumberValue(formEnhancements, 'geplante_stunden', e.target.value) }))}
         />
@@ -400,7 +400,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'geplanter_umsatz')}
-          placeholder="z. B. 12000"
+          placeholder=""
           value={fields.geplanter_umsatz !== undefined ? fields.geplanter_umsatz : (computedValues['geplanter_umsatz'] ?? '')}
           onChange={e => setFields(f => ({ ...f, geplanter_umsatz: clampNumberValue(formEnhancements, 'geplanter_umsatz', e.target.value) }))}
         />
@@ -415,7 +415,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'tatsaechliche_stunden')}
-          placeholder="z. B. 152"
+          placeholder=""
           value={fields.tatsaechliche_stunden !== undefined ? fields.tatsaechliche_stunden : (computedValues['tatsaechliche_stunden'] ?? '')}
           onChange={e => setFields(f => ({ ...f, tatsaechliche_stunden: clampNumberValue(formEnhancements, 'tatsaechliche_stunden', e.target.value) }))}
         />
@@ -430,7 +430,7 @@ export function EingefrorenePlaeneDialog({ open, onClose, onSubmit, defaultValue
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'tatsaechlicher_umsatz')}
-          placeholder="z. B. 11500"
+          placeholder=""
           value={fields.tatsaechlicher_umsatz !== undefined ? fields.tatsaechlicher_umsatz : (computedValues['tatsaechlicher_umsatz'] ?? '')}
           onChange={e => setFields(f => ({ ...f, tatsaechlicher_umsatz: clampNumberValue(formEnhancements, 'tatsaechlicher_umsatz', e.target.value) }))}
         />

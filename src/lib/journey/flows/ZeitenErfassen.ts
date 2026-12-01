@@ -1,7 +1,7 @@
 /**
  * useZeitenErfassenFlow — the plumbing of the flow « Tatsächliche Zeiten erfassen », generated from the plan.
  *
- * Changes `einsaetze`: the record to change is picked (`flow.pick('einsaetze')`), the form is prefilled with its values; asks `tatsaechlicher_beginn`, `tatsaechliches_ende`, `bemerkung`.
+ * Changes `einsaetze`: the record to change is picked (`flow.pick('einsaetze')`), the form is prefilled with its values; asks `bemerkung`, `tatsaechliches_ende`, `tatsaechlicher_beginn`.
 Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), the form is prefilled with its values; ; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
@@ -17,15 +17,15 @@ Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), 
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useZeitenErfassenFlow({
- *     steps: { einsaetze: 1, auftraege: 2, tatsaechlicher_beginn: 3, tatsaechliches_ende: 3, bemerkung: 3 },
+ *     steps: { einsaetze: 1, auftraege: 2, bemerkung: 3, tatsaechliches_ende: 3, tatsaechlicher_beginn: 3 },
  *     items: { einsaetze: r => ({ id: r.id, title: fieldText(r, 'bemerkung') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     // the record this flow changes: <EntitySelectStep {...flow.picks.einsaetze.select} {...flow.pick('einsaetze')} />
  *     // the record this flow changes: <EntitySelectStep {...flow.picks.auftraege.select} {...flow.pick('auftraege')} />
- *     <Bound form={flow.forms.einsaetze} name="tatsaechlicher_beginn" />
- *     <Bound form={flow.forms.einsaetze} name="tatsaechliches_ende" />
  *     <Bound form={flow.forms.einsaetze} name="bemerkung" />
+ *     <Bound form={flow.forms.einsaetze} name="tatsaechliches_ende" />
+ *     <Bound form={flow.forms.einsaetze} name="tatsaechlicher_beginn" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} />}
@@ -126,10 +126,10 @@ export function useZeitenErfassenFlow(options: ZeitenErfassenFlowOptions = {}) {
   const [einsaetzeTargetId, setEinsaetzeTargetId] = useState<string | null>(null);
   const [auftraegeTargetId, setAuftraegeTargetId] = useState<string | null>(null);
   const einsaetze = useStepForm('einsaetze', {
-    fields: ["tatsaechlicher_beginn", "tatsaechliches_ende", "bemerkung"],
-    steps: only(steps, ["tatsaechlicher_beginn", "tatsaechliches_ende", "bemerkung"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["tatsaechlicher_beginn", "tatsaechliches_ende", "bemerkung"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["tatsaechlicher_beginn", "tatsaechliches_ende", "bemerkung"]),
+    fields: ["bemerkung", "tatsaechliches_ende", "tatsaechlicher_beginn"],
+    steps: only(steps, ["bemerkung", "tatsaechliches_ende", "tatsaechlicher_beginn"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["bemerkung", "tatsaechliches_ende", "tatsaechlicher_beginn"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["bemerkung", "tatsaechliches_ende", "tatsaechlicher_beginn"]),
   });
   const auftraege = useStepForm('auftraege', {
     fields: [],
@@ -235,9 +235,9 @@ export function useZeitenErfassenFlow(options: ZeitenErfassenFlowOptions = {}) {
       if (kind === 'bool') return raw === 'true' || raw === '1' || raw === 'ja';
       return raw;
     };
-    { const v = linkedParams.get('tatsaechlicher_beginn'); if (v !== null && isEmptyValue(einsaetze.get('tatsaechlicher_beginn'))) (einsaetze.set as (k: string, v: unknown) => void)('tatsaechlicher_beginn', coerce(einsaetze, 'tatsaechlicher_beginn', v)); }
-    { const v = linkedParams.get('tatsaechliches_ende'); if (v !== null && isEmptyValue(einsaetze.get('tatsaechliches_ende'))) (einsaetze.set as (k: string, v: unknown) => void)('tatsaechliches_ende', coerce(einsaetze, 'tatsaechliches_ende', v)); }
     { const v = linkedParams.get('bemerkung'); if (v !== null && isEmptyValue(einsaetze.get('bemerkung'))) (einsaetze.set as (k: string, v: unknown) => void)('bemerkung', coerce(einsaetze, 'bemerkung', v)); }
+    { const v = linkedParams.get('tatsaechliches_ende'); if (v !== null && isEmptyValue(einsaetze.get('tatsaechliches_ende'))) (einsaetze.set as (k: string, v: unknown) => void)('tatsaechliches_ende', coerce(einsaetze, 'tatsaechliches_ende', v)); }
+    { const v = linkedParams.get('tatsaechlicher_beginn'); if (v !== null && isEmptyValue(einsaetze.get('tatsaechlicher_beginn'))) (einsaetze.set as (k: string, v: unknown) => void)('tatsaechlicher_beginn', coerce(einsaetze, 'tatsaechlicher_beginn', v)); }
     return () => { on = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per link
   }, []);
@@ -250,7 +250,7 @@ export function useZeitenErfassenFlow(options: ZeitenErfassenFlowOptions = {}) {
       onSelect: (id: string) => {
         setEinsaetzeTargetId(id);
         const rec = picks.einsaetze.recordOf(id);
-        if (rec) einsaetze.reset({ tatsaechlicher_beginn: fieldDate(rec, "tatsaechlicher_beginn"), tatsaechliches_ende: fieldDate(rec, "tatsaechliches_ende"), bemerkung: fieldText(rec, "bemerkung"), });
+        if (rec) einsaetze.reset({ bemerkung: fieldText(rec, "bemerkung"), tatsaechliches_ende: fieldDate(rec, "tatsaechliches_ende"), tatsaechlicher_beginn: fieldDate(rec, "tatsaechlicher_beginn"), });
         // survives a reload: in the draft's side data, and as `?record=` in the address (J-8)
         writeJourneyExtra('zeiten-erfassen', 'target:einsaetze', id);
         mirrorRecordParam(id);

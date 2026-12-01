@@ -2017,8 +2017,8 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6b0e8d03b5598450105e78ba",
         "fields": {
           "firmenname": "Company Name",
-          "ansprechpartner_vorname": "Contact Person First Name",
-          "ansprechpartner_nachname": "Contact Person Last Name",
+          "ansprechpartner_vorname": "Contact First Name",
+          "ansprechpartner_nachname": "Contact Last Name",
           "telefon": "Phone",
           "email": "Email",
           "strasse": "Street",
@@ -2041,7 +2041,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6b0e8d035a9754903ade8867",
         "fields": {
           "waehrung": "Currency",
-          "kurs_zu_euro": "Rate to Euro (1 Unit in Euro)",
+          "kurs_zu_euro": "Rate to Euro (1 unit in euros)",
           "gueltig_ab": "Valid From"
         },
         "lookups": {
@@ -2056,7 +2056,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "app_id": "6b0e8d044056bf32a650388a",
         "fields": {
           "titel": "Title",
-          "beschreibung": "What Needs to Be Done?",
+          "beschreibung": "What needs to be done?",
           "kunde": "Customer",
           "beginn": "Start Date",
           "ende": "End Date",
@@ -2083,7 +2083,7 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
           "bestaetigt": "Confirmed by Team Leader",
           "tatsaechlicher_beginn": "Actual Start",
           "tatsaechliches_ende": "Actual End",
-          "bemerkung": "Remark"
+          "bemerkung": "Remarks"
         },
         "lookups": {}
       },
@@ -2112,15 +2112,15 @@ export const LABELS: Record<CoreLocale, LabelBundle> = {
         "name": "Frozen Plans",
         "app_id": "6b0e8d06f634e01485d77864",
         "fields": {
-          "bezeichnung": "Name",
+          "bezeichnung": "Description",
           "zeitraum_von": "Period From",
           "zeitraum_bis": "Period To",
           "eingefroren_am": "Frozen On",
           "eingefroren": "Plan Frozen (cannot be changed afterwards)",
           "geplante_stunden": "Planned Hours",
-          "geplanter_umsatz": "Planned Revenue in Euro",
+          "geplanter_umsatz": "Planned Revenue in Euros",
           "tatsaechliche_stunden": "Actual Hours",
-          "tatsaechlicher_umsatz": "Actual Revenue in Euro",
+          "tatsaechlicher_umsatz": "Actual Revenue in Euros",
           "bericht_pdf": "Report as PDF"
         },
         "lookups": {}

@@ -14,7 +14,7 @@
  *  ✓ useState<MitarbeiterDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Mitarbeiter, Teams, LookupValue } from '@/types/app';
+import type { Mitarbeiter, Teams, LookupValue, CreateMitarbeiter } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -130,7 +130,7 @@ export function MitarbeiterDialog({ open, onClose, onSubmit, defaultValues, reco
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {};
+  const PLAN_CREATE_PRESETS: Partial<CreateMitarbeiter> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['vorname', 'nachname', 'rolle'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {

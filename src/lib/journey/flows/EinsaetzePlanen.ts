@@ -1,7 +1,7 @@
 /**
  * useEinsaetzePlanenFlow — the plumbing of the flow « Einsätze planen », generated from the plan.
  *
- * Writes `einsaetze` SEVERAL times — one record per entry of `flow.lists.einsaetze`; the form is the editor of one entry: asks `auftrag`, `mitarbeiter`, `geplanter_beginn`, `geplantes_ende`, `bemerkung`; sets `bestaetigt` itself.
+ * Writes `einsaetze` SEVERAL times — one record per entry of `flow.lists.einsaetze`; the form is the editor of one entry: asks `auftrag`, `bemerkung`, `mitarbeiter`, `geplantes_ende`, `geplanter_beginn`; sets `bestaetigt` itself.
 Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), the form is prefilled with its values; ; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
@@ -24,14 +24,14 @@ Changes `auftraege`: the record to change is picked (`flow.pick('auftraege')`), 
  *   filled editor as one more entry and needs at least one entry.
  *
  *   const flow = useEinsaetzePlanenFlow({
- *     steps: { auftraege: 1, auftrag: 2, mitarbeiter: 3, geplanter_beginn: 4, geplantes_ende: 4, bemerkung: 4 },
+ *     steps: { auftraege: 1, auftrag: 2, mitarbeiter: 3, bemerkung: 4, geplantes_ende: 4, geplanter_beginn: 4 },
  *     items: { auftrag: r => ({ id: r.id, title: fieldText(r, 'titel') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.auftrag.select} {...flow.pick('auftrag')} />
  *     <EntitySelectStep {...flow.picks.mitarbeiter.select} {...flow.pick('mitarbeiter')} />
  *     // the record this flow changes: <EntitySelectStep {...flow.picks.auftraege.select} {...flow.pick('auftraege')} />
- *     <ListEntries list={flow.lists.einsaetze}><Bound form={flow.forms.einsaetze} name="geplanter_beginn" /><Bound form={flow.forms.einsaetze} name="geplantes_ende" /><Bound form={flow.forms.einsaetze} name="bemerkung" /></ListEntries>
+ *     <ListEntries list={flow.lists.einsaetze}><Bound form={flow.forms.einsaetze} name="bemerkung" /><Bound form={flow.forms.einsaetze} name="geplantes_ende" /><Bound form={flow.forms.einsaetze} name="geplanter_beginn" /></ListEntries>
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} undo={flow.undo} />}
@@ -143,10 +143,10 @@ export function useEinsaetzePlanenFlow(options: EinsaetzePlanenFlowOptions = {})
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const [auftraegeTargetId, setAuftraegeTargetId] = useState<string | null>(null);
   const einsaetze = useStepForm('einsaetze', {
-    fields: ["auftrag", "mitarbeiter", "geplanter_beginn", "geplantes_ende", "bemerkung"],
-    steps: only(steps, ["auftrag", "mitarbeiter", "geplanter_beginn", "geplantes_ende", "bemerkung"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["auftrag", "mitarbeiter", "geplanter_beginn", "geplantes_ende", "bemerkung"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "mitarbeiter", "geplanter_beginn", "geplantes_ende", "bemerkung"]),
+    fields: ["auftrag", "bemerkung", "mitarbeiter", "geplantes_ende", "geplanter_beginn"],
+    steps: only(steps, ["auftrag", "bemerkung", "mitarbeiter", "geplantes_ende", "geplanter_beginn"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["auftrag", "bemerkung", "mitarbeiter", "geplantes_ende", "geplanter_beginn"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "bemerkung", "mitarbeiter", "geplantes_ende", "geplanter_beginn"]),
   });
   const auftraege = useStepForm('auftraege', {
     fields: [],

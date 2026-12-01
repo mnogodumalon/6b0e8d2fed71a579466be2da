@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 // where a date field renders; a public page without one never pays for it (P-3).
 const DatePicker = lazy(() => import('@/components/DatePicker').then(m => ({ default: m.DatePicker })));
 import { ChoiceGroup } from '@/components/blocks/ChoiceGroup';
+import { ChoiceChecks } from '@/components/blocks/ChoiceChecks';
 import { FileField } from '@/components/blocks/FileField';
 import { GeoField } from '@/components/blocks/GeoField';
 import { Field, useEnclosingField } from '@/components/blocks/Field';
@@ -16,7 +17,7 @@ import type { StepForm } from '@/lib/journey/useStepForm';
 /**
  * Bound — ONE labelled form control for ONE field, the control chosen from the
  * field's rule: text/email/tel/url/number → Input, textarea → Textarea,
- * date/datetime → DatePicker, lookup → ChoiceGroup pills, bool → Checkbox,
+ * date/datetime → DatePicker, lookup → ChoiceGroup pills, multiple choice → ChoiceChecks, bool → Checkbox,
  * file → FileField, geo → GeoField (position or address).
  * Label, required mark, hint and error come from <Field>; the binding
  * (`f.field/number/date/choice/checkbox/file/geo`) from the form.
@@ -37,7 +38,7 @@ import type { StepForm } from '@/lib/journey/useStepForm';
  * <Field name="x"><Bound name="x" /></Field> is harmless: Bound sees the
  * enclosing Field (context) and renders only the control. One label, always.
  */
-export type BoundControl = 'input' | 'textarea' | 'date' | 'choice' | 'checkbox' | 'file' | 'geo';
+export type BoundControl = 'input' | 'textarea' | 'date' | 'choice' | 'choices' | 'checkbox' | 'file' | 'geo';
 
 export interface BoundProps {
   form: StepForm;
@@ -62,6 +63,7 @@ export function controlFor(kind: FieldKind | undefined): BoundControl {
     case 'date':
     case 'datetime': return 'date';
     case 'lookup': return 'choice';
+    case 'multilookup': return 'choices';
     case 'bool': return 'checkbox';
     case 'file': return 'file';
     case 'geo': return 'geo';
@@ -107,6 +109,9 @@ export function Bound({ form, name, label, hint, placeholder, rows = 3, allowCle
       break;
     case 'choice':
       node = <ChoiceGroup {...form.choice(name)} allowClear={allowClear} />;
+      break;
+    case 'choices':
+      node = <ChoiceChecks {...form.records(name)} options={form.choice(name).options} />;
       break;
     case 'file':
       node = <FileField {...form.file(name)} />;

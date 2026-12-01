@@ -78,7 +78,7 @@ function labelIn(m: Record<string, string>): string {
   return m[l.slice(0, 2)] ?? m.de ?? Object.values(m)[0] ?? '';
 }
 // the counter-action (plan: undo) — what puts the changed record back
-const UNDO_SETS: Record<string, unknown> = {"bestaetigt": "false"};
+const UNDO_SETS: Record<string, unknown> = {"bestaetigt": false};
 
 function fromPick<T>(pick: { recordOf(id: string): JourneyRecord | undefined }, form: StepForm, field: string, read: (r: JourneyRecord) => T): T | undefined {
   const id = form.get(field);

@@ -1,7 +1,7 @@
 /**
  * useRechnungSchreibenFlow — the plumbing of the flow « Rechnung schreiben », generated from the plan.
  *
- * Writes `rechnungen`: asks `auftrag`, `betrag`, `rechnung_pdf`; sets `waehrung`, `rechnungsdatum` itself.
+ * Writes `rechnungen`: asks `betrag`, `auftrag`, `rechnung_pdf`; sets `waehrung`, `rechnungsdatum` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -109,10 +109,10 @@ function hasValues(form: StepForm): boolean {
 export function useRechnungSchreibenFlow(options: RechnungSchreibenFlowOptions) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const rechnungen = useStepForm('rechnungen', {
-    fields: ["auftrag", "betrag", "rechnung_pdf"],
-    steps: only(steps, ["auftrag", "betrag", "rechnung_pdf"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["auftrag", "betrag", "rechnung_pdf"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["auftrag", "betrag", "rechnung_pdf"]),
+    fields: ["betrag", "auftrag", "rechnung_pdf"],
+    steps: only(steps, ["betrag", "auftrag", "rechnung_pdf"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["betrag", "auftrag", "rechnung_pdf"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["betrag", "auftrag", "rechnung_pdf"]),
   });
   const forms: RechnungSchreibenForms = { rechnungen };
   // the editor of a list is not a record of its own: the review and the success

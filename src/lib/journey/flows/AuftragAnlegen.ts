@@ -1,7 +1,7 @@
 /**
  * useAuftragAnlegenFlow — the plumbing of the flow « Auftrag anlegen », generated from the plan.
  *
- * Writes `auftraege`: asks `titel`, `beschreibung`, `kunde`, `beginn`, `ende`, `preis`; sets `status` itself.
+ * Writes `auftraege`: asks `ende`, `kunde`, `preis`, `titel`, `beginn`, `beschreibung`; sets `status` itself.
  * The hook OWNS: the form(s) with exactly these fields and the plan's required
  * ingredients, one record search per picked field (columns and filter from
  * the plan), and the submit plan with its fixed and derived values. A page
@@ -16,16 +16,16 @@
  *   messages  the sentence for an empty required field, per field
  *
  *   const flow = useAuftragAnlegenFlow({
- *     steps: { kunde: 1, titel: 2, beschreibung: 2, beginn: 2, ende: 2, preis: 2 },
+ *     steps: { kunde: 1, ende: 2, preis: 2, titel: 2, beginn: 2, beschreibung: 2 },
  *     items: { kunde: r => ({ id: r.id, title: fieldText(r, 'firmenname') }) },
  *   });
  *   <IntentWizardShell forms={flow.forms} draftKey={flow.draftKey} …>
  *     <EntitySelectStep {...flow.picks.kunde.select} {...flow.pick('kunde')} />
- *     <Bound form={flow.forms.auftraege} name="titel" />
- *     <Bound form={flow.forms.auftraege} name="beschreibung" />
- *     <Bound form={flow.forms.auftraege} name="beginn" />
  *     <Bound form={flow.forms.auftraege} name="ende" />
  *     <Bound form={flow.forms.auftraege} name="preis" />
+ *     <Bound form={flow.forms.auftraege} name="titel" />
+ *     <Bound form={flow.forms.auftraege} name="beginn" />
+ *     <Bound form={flow.forms.auftraege} name="beschreibung" />
  *     <StepNav onNext={() => flow.validateStep(n)} />
  *     {!flow.submit.done && <SummaryStep forms={flow.formList} submit={flow.submit} />}
  *     {flow.submit.result && <SuccessStep result={flow.submit.result} forms={flow.formList} submit={flow.submit} />}
@@ -106,10 +106,10 @@ function hasValues(form: StepForm): boolean {
 export function useAuftragAnlegenFlow(options: AuftragAnlegenFlowOptions = {}) {
   const steps = { ...DEFAULT_STEPS, ...(options.steps ?? {}) } as Record<string, number>;
   const auftraege = useStepForm('auftraege', {
-    fields: ["titel", "beschreibung", "kunde", "beginn", "ende", "preis"],
-    steps: only(steps, ["titel", "beschreibung", "kunde", "beginn", "ende", "preis"]) as Record<string, number>,
-    initial: only(options.initial as FormValues | undefined, ["titel", "beschreibung", "kunde", "beginn", "ende", "preis"]),
-    messages: only(options.messages as Record<string, string> | undefined, ["titel", "beschreibung", "kunde", "beginn", "ende", "preis"]),
+    fields: ["ende", "kunde", "preis", "titel", "beginn", "beschreibung"],
+    steps: only(steps, ["ende", "kunde", "preis", "titel", "beginn", "beschreibung"]) as Record<string, number>,
+    initial: only(options.initial as FormValues | undefined, ["ende", "kunde", "preis", "titel", "beginn", "beschreibung"]),
+    messages: only(options.messages as Record<string, string> | undefined, ["ende", "kunde", "preis", "titel", "beginn", "beschreibung"]),
   });
   const forms: AuftragAnlegenForms = { auftraege };
   // the editor of a list is not a record of its own: the review and the success
@@ -185,11 +185,11 @@ export function useAuftragAnlegenFlow(options: AuftragAnlegenFlowOptions = {}) {
       if (kind === 'bool') return raw === 'true' || raw === '1' || raw === 'ja';
       return raw;
     };
-    { const v = linkedParams.get('titel'); if (v !== null && isEmptyValue(auftraege.get('titel'))) (auftraege.set as (k: string, v: unknown) => void)('titel', coerce(auftraege, 'titel', v)); }
-    { const v = linkedParams.get('beschreibung'); if (v !== null && isEmptyValue(auftraege.get('beschreibung'))) (auftraege.set as (k: string, v: unknown) => void)('beschreibung', coerce(auftraege, 'beschreibung', v)); }
-    { const v = linkedParams.get('beginn'); if (v !== null && isEmptyValue(auftraege.get('beginn'))) (auftraege.set as (k: string, v: unknown) => void)('beginn', coerce(auftraege, 'beginn', v)); }
     { const v = linkedParams.get('ende'); if (v !== null && isEmptyValue(auftraege.get('ende'))) (auftraege.set as (k: string, v: unknown) => void)('ende', coerce(auftraege, 'ende', v)); }
     { const v = linkedParams.get('preis'); if (v !== null && isEmptyValue(auftraege.get('preis'))) (auftraege.set as (k: string, v: unknown) => void)('preis', coerce(auftraege, 'preis', v)); }
+    { const v = linkedParams.get('titel'); if (v !== null && isEmptyValue(auftraege.get('titel'))) (auftraege.set as (k: string, v: unknown) => void)('titel', coerce(auftraege, 'titel', v)); }
+    { const v = linkedParams.get('beginn'); if (v !== null && isEmptyValue(auftraege.get('beginn'))) (auftraege.set as (k: string, v: unknown) => void)('beginn', coerce(auftraege, 'beginn', v)); }
+    { const v = linkedParams.get('beschreibung'); if (v !== null && isEmptyValue(auftraege.get('beschreibung'))) (auftraege.set as (k: string, v: unknown) => void)('beschreibung', coerce(auftraege, 'beschreibung', v)); }
     {
       const cur = forms.auftraege.get('kunde');
       const fromLink = linkedParams.get('kunde');

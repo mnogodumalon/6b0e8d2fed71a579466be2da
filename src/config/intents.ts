@@ -43,12 +43,12 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
-  { path: '/intents/auftrag-anlegen', label: { de: 'Auftrag anlegen', en: 'Create job' }, icon: IconFilePlus, description: 'Kundenanfrage als Auftrag mit Kunde, Zeitraum und Preis anlegen' },
-  { path: '/intents/einsaetze-planen', label: { de: 'Einsätze planen', en: 'Plan assignments' }, icon: IconCalendarEvent, description: 'Mitarbeiter zu einem Auftrag einplanen, ohne Doppelbuchung' },
-  { path: '/intents/einsatz-bestaetigen', label: { de: 'Einsatz bestätigen', en: 'Confirm assignment' }, icon: IconCircleCheck, description: 'Einsätze des eigenen Teams als Teamleiter bestätigen' },
-  { path: '/intents/zeiten-erfassen', label: { de: 'Tatsächliche Zeiten erfassen', en: 'Record actual times' }, icon: IconClockPlay, description: 'Tatsächlichen Beginn und Ende eines Einsatzes eintragen' },
-  { path: '/intents/rechnung-schreiben', label: { de: 'Rechnung schreiben', en: 'Write invoice' }, icon: IconFileInvoice, description: 'Rechnung zu einem Auftrag mit Währung und Fälligkeit schreiben' },
-  { path: '/intents/zahlung-erfassen', label: { de: 'Zahlung erfassen', en: 'Record payment' }, icon: IconCash, description: 'Zahlungsdatum eintragen und Auftrag abschließen' },
+  { path: '/intents/auftrag-anlegen', label: { de: 'Auftrag anlegen', en: 'Create job' }, icon: IconFilePlus, description: { de: 'Kundenanfrage als Auftrag mit Kunde, Zeitraum und Preis anlegen', en: 'Create a customer request as an order with customer, period, and price' } },
+  { path: '/intents/einsaetze-planen', label: { de: 'Einsätze planen', en: 'Plan assignments' }, icon: IconCalendarEvent, description: { de: 'Mitarbeiter zu einem Auftrag einplanen, ohne Doppelbuchung', en: 'Schedule employees for an order, without double booking' } },
+  { path: '/intents/einsatz-bestaetigen', label: { de: 'Einsatz bestätigen', en: 'Confirm assignment' }, icon: IconCircleCheck, description: { de: 'Einsätze des eigenen Teams als Teamleiter bestätigen', en: 'Confirm your own team\'s assignments as team leader' } },
+  { path: '/intents/zeiten-erfassen', label: { de: 'Tatsächliche Zeiten erfassen', en: 'Record actual times' }, icon: IconClockPlay, description: { de: 'Tatsächlichen Beginn und Ende eines Einsatzes eintragen', en: 'Enter the actual start and end of an assignment' } },
+  { path: '/intents/rechnung-schreiben', label: { de: 'Rechnung schreiben', en: 'Write invoice' }, icon: IconFileInvoice, description: { de: 'Rechnung zu einem Auftrag mit Währung und Fälligkeit schreiben', en: 'Create an invoice for an order with currency and due date' } },
+  { path: '/intents/zahlung-erfassen', label: { de: 'Zahlung erfassen', en: 'Record payment' }, icon: IconCash, description: { de: 'Zahlungsdatum eintragen und Auftrag abschließen', en: 'Enter the payment date and complete the order' } },
   // </custom:intents>
 ];
 
@@ -68,5 +68,5 @@ export const INTENTS_PENDING = false;
  * pulsing "werden erstellt …" in every deployed Phase-1 bundle forever — no
  * code path redeploys Phase 1 without the flag (live 03.09.2026).
  */
-export const INTENTS_PENDING_SINCE: string | null = '2026-12-01T09:04:41+00:00';
+export const INTENTS_PENDING_SINCE: string | null = null;
 export const PENDING_MAX_MINUTES = 30;

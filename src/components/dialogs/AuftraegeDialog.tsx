@@ -14,7 +14,7 @@
  *  ✓ useState<AuftraegeDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Auftraege, Kunden, LookupValue } from '@/types/app';
+import type { Auftraege, Kunden, LookupValue, CreateAuftraege } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -121,7 +121,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {"status": "anfrage"};
+  const PLAN_CREATE_PRESETS: Partial<CreateAuftraege> = {"status": "anfrage"};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['titel', 'kunde', 'status'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -356,7 +356,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="titel">{labelFor('titel')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="titel"
-          placeholder="z. B. Umzug Müller"
+          placeholder=""
           value={fields.titel ?? ''}
           onChange={e => setFields(f => ({ ...f, titel: e.target.value }))}
           required
@@ -371,7 +371,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="beschreibung">{labelFor('beschreibung')}</Label>
         <Textarea
           id="beschreibung"
-          placeholder="Was genau ist zu erledigen?"
+          placeholder=""
           value={fields.beschreibung ?? ''}
           onChange={e => setFields(f => ({ ...f, beschreibung: e.target.value }))}
           rows={3}
@@ -383,7 +383,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="kunde">{labelFor('kunde')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="kunde"
-          placeholder="Welcher Kunde?"
+          placeholder=""
           items={kundenListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('kunden', r.fields as Record<string, unknown>) || r.record_id,
@@ -403,7 +403,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="beginn">{labelFor('beginn')}</Label>
         <DatePicker
           id="beginn"
-          placeholder="Wann beginnt der Auftrag?"
+          placeholder=""
           mode="date"
           value={fields.beginn ?? null}
           onChange={v => setFields(f => ({ ...f, beginn: v ?? undefined }))}
@@ -415,7 +415,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="ende">{labelFor('ende')}</Label>
         <DatePicker
           id="ende"
-          placeholder="Wann soll er fertig sein?"
+          placeholder=""
           mode="date"
           value={fields.ende ?? null}
           onChange={v => setFields(f => ({ ...f, ende: v ?? undefined }))}
@@ -431,7 +431,7 @@ export function AuftraegeDialog({ open, onClose, onSubmit, defaultValues, record
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'preis')}
-          placeholder="z. B. 1500"
+          placeholder=""
           value={fields.preis !== undefined ? fields.preis : (computedValues['preis'] ?? '')}
           onChange={e => setFields(f => ({ ...f, preis: clampNumberValue(formEnhancements, 'preis', e.target.value) }))}
         />

@@ -29,6 +29,12 @@ import { Bound } from '@/components/blocks/Bound';
 import { FieldErrorSummary } from '@/components/blocks/FieldErrorSummary';
 import { IntentWizardShell, WizardStep } from '@/components/blocks/IntentWizardShell';
 import { StepNav } from '@/components/blocks/StepNav';
+import { SummaryStep } from '@/components/blocks/SummaryStep';
+import { ChoiceChecks } from '@/components/blocks/ChoiceChecks';
+import { Field } from '@/components/blocks/Field';
+import { ListEntries } from '@/components/blocks/ListEntries';
+import { AvailabilityRangePicker } from '@/components/blocks/AvailabilityRangePicker';
+import type { StepForm } from '@/lib/journey/useStepForm';
 import { PublicShell } from '@/components/PublicShell';
 
 /** What an entry page hook returns — every generated `use<Page>Page()` of shape `entry` fits. */
@@ -125,6 +131,7 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
           >
             {e.subjects.map(r => {
               const on = e.picked === r.id;
+              const busy = e.booking?.taken(r.id) ?? false;
               return (
                 <button
                   key={r.id}
@@ -138,6 +145,7 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
                 >
                   <span className="block font-semibold leading-snug">{titleOf(r)}</span>
                   {bodyOf(r)}
+                  {busy ? <span className="mt-1 block text-sm font-medium text-destructive" data-entry-taken="">{tx('Im gewählten Zeitraum belegt')}</span> : null}
                 </button>
               );
             })}
@@ -248,18 +256,41 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
       </div>
     );
   } else {
-    const fieldGrid = (keys: string[]): ReactNode => (keys.length > 0 ? (
+    const fieldGrid = (keys: string[], of: StepForm = e.form): ReactNode => (keys.length > 0 ? (
       <div className="grid gap-3 sm:grid-cols-2" data-entry-fields="">
         {keys.map(k => {
-          const kind = e.form.rules[k]?.kind;
+          if (of === e.form && e.booking && k === e.booking.to) return null;     // drawn with its start
+          if (of === e.form && e.booking && k === e.booking.from) {
+            // the booked period: ONE calendar, the chosen resource's taken periods greyed out
+            return (
+              <Field key={k} form={of} name={k} label={design.labels[k] || tx('Zeitraum')} className="sm:col-span-2">
+                <div data-range-keys={`${e.booking.from} ${e.booking.to}`}>
+                  <AvailabilityRangePicker {...of.range(e.booking.from, e.booking.to, { blocked: e.booking.blocked })} />
+                </div>
+              </Field>
+            );
+          }
+          if (of === e.form && e.choices && k === e.choices.key) {
+            // several records of a list the page shows: one checkbox each, their names from the list
+            return (
+              <Field key={k} form={e.form} name={k} label={design.labels[k] || undefined} className="sm:col-span-2">
+                <ChoiceChecks
+                  {...e.form.records(k, id => e.choices?.items.find(o => o.id === id)?.label)}
+                  options={e.choices.items.map(o => ({ key: o.id, label: o.label }))}
+                />
+              </Field>
+            );
+          }
+          const kind = of.rules[k]?.kind;
           const wide = kind === 'textarea' || kind === 'lookup' || kind === 'bool' || kind === 'geo' || kind === 'file';
+          const own = of === e.form;          // the design words the MAIN record's fields
           return (
             <Bound
               key={k}
-              form={e.form}
+              form={of}
               name={k}
-              label={design.labels[k] || undefined}
-              placeholder={design.placeholders[k] || undefined}
+              label={own ? design.labels[k] || undefined : undefined}
+              placeholder={own ? design.placeholders[k] || undefined : undefined}
               className={wide ? 'sm:col-span-2' : undefined}
               rows={4}
             />
@@ -267,6 +298,25 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
         })}
       </div>
     ) : null);
+    // stage 2: the record created first, and the children's list
+    const parentPart = e.parent ? (
+      <section className="flex flex-col gap-3" data-entry-part="parent">
+        <h2 className="text-base font-semibold">{e.parent.label}</h2>
+        {fieldGrid(e.parent.fields, e.parent.form)}
+      </section>
+    ) : null;
+    const childrenPart = e.children ? (
+      <section className="flex flex-col gap-3" data-entry-part="children">
+        <h2 className="text-base font-semibold">{e.children.label}</h2>
+        <ListEntries list={e.children}>{fieldGrid(e.children.fields, e.children.form)}</ListEntries>
+        {e.childError ? <p role="alert" className="text-sm text-destructive">{e.childError}</p> : null}
+      </section>
+    ) : null;
+    const partialState = e.partial.length > 0 ? (
+      <p role="status" className="rounded-xl bg-muted px-3 py-2 text-sm" data-entry-partial="">
+        {tx('Schon gespeichert: {parts}. „Senden“ schickt nur den Rest — nichts doppelt.').replace('{parts}', e.partial.join(', '))}
+      </p>
+    ) : null;
     const sendState = e.submit.offline ? (
       <p role="status" className="rounded-xl bg-muted px-3 py-2 text-sm" data-entry-offline="">
         {tx('Keine Verbindung — deine Eingaben sind gesichert. Sobald das Netz wieder da ist, senden wir sie automatisch.')}
@@ -291,8 +341,12 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
         <IntentWizardShell currentStep={W.step} onStepChange={W.go} forms={[e.form]} draftKey={W.draftKey} back={false} surface="plain">
           {W.steps.map((keys, i) => {
             const n = i + 1;
-            const last = n === W.steps.length;
-            const title = design.steps[i]?.title || tx('Schritt {n}').replace('{n}', String(n));
+            const kind = W.kinds[i];
+            const mainIndex = W.kinds.slice(0, i).filter(k => k === 'main').length;
+            // the last INPUT step sends — unless „Alles richtig?“ follows, whose confirm sends
+            const last = n === W.steps.length && !W.review;
+            const title = kind === 'parent' ? e.parent?.label ?? '' : kind === 'children' ? e.children?.label ?? ''
+              : design.steps[mainIndex]?.title || (W.kinds.filter(k => k === 'main').length === 1 ? tx('Deine Angaben') : tx('Schritt {n}').replace('{n}', String(n)));
             return (
               <WizardStep key={`step-${n}`} label={title}>
                 <form
@@ -307,10 +361,13 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
                   data-entry-state="form"
                   data-entry-step={n}
                 >
-                  {n === 1 && e.needsPick ? subject() : null}
-                  {fieldGrid(keys)}
+                  {n === W.pickStep && e.needsPick ? subject() : null}
+                  {kind === 'parent' && e.parent ? fieldGrid(keys, e.parent.form)
+                    : kind === 'children' && e.children ? <ListEntries list={e.children}>{fieldGrid(keys, e.children.form)}</ListEntries>
+                    : fieldGrid(keys)}
                   {last ? (
                     <>
+                      {partialState}
                       {sendState}
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                         <Button type="button" variant="ghost" className="min-h-11 gap-1.5" onClick={() => W.go(n - 1)} data-journey-back="">
@@ -320,12 +377,31 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
                       </div>
                     </>
                   ) : (
-                    <StepNav onNext={W.check} nextStepLabel={design.steps[i + 1]?.title || undefined} />
+                    <StepNav onNext={W.check} nextStepLabel={n === W.steps.length ? tx('Prüfen')
+                      : W.kinds[i + 1] === 'main' ? design.steps[mainIndex + (kind === 'main' ? 1 : 0)]?.title || undefined
+                      : W.kinds[i + 1] === 'children' ? e.children?.label : undefined} />
                   )}
                 </form>
               </WizardStep>
             );
           })}
+          {W.review ? (
+            <WizardStep key="review" label={tx('Prüfen')}>
+              <div className="flex flex-col gap-4">
+                <SummaryStep
+                  forms={e.parent ? [e.parent.form, e.form] : [e.form]}
+                  submit={e.submit}
+                  confirmLabel={design.send || undefined}
+                  items={[
+                    ...(e.subject ? [{ key: 'subject', label: tx('Worauf sich dein Eintrag bezieht'), value: titleOf(e.subject), ...(e.needsPick ? { step: W.pickStep } : {}) }] : []),
+                    ...(e.children ? e.children.entries.flatMap(en => en.rows.map(r => ({ ...r, key: `${en.id}:${r.key}`, step: W.kinds.indexOf('children') + 1 }))) : []),
+                  ]}
+                />
+                {partialState}
+                {sendState}
+              </div>
+            </WizardStep>
+          ) : null}
         </IntentWizardShell>
         {entriesView()}
       </div>
@@ -334,8 +410,11 @@ export function DesignedEntry({ page, design }: { page: EntryPageModel; design: 
         <form onSubmit={ev => { void e.send(ev); }} noValidate className="flex flex-col gap-4" data-entry-state="form">
           {subject()}
           {design.question ? <p className="text-base font-medium">{design.question}</p> : null}
-          {e.tried ? <FieldErrorSummary forms={[e.form]} /> : null}
+          {e.tried ? <FieldErrorSummary forms={[...(e.parent ? [e.parent.form] : []), e.form, ...(e.children ? [e.children.form] : [])]} /> : null}
+          {parentPart}
           {fieldGrid(fieldOrder)}
+          {childrenPart}
+          {partialState}
           {sendState}
           <div>{sendButton}</div>
         </form>

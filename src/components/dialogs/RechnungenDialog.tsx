@@ -14,7 +14,7 @@
  *  ✓ useState<RechnungenDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Rechnungen, Auftraege, LookupValue } from '@/types/app';
+import type { Rechnungen, Auftraege, LookupValue, CreateRechnungen } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, uploadFile, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -121,7 +121,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = ["rechnungsnummer"];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {};
+  const PLAN_CREATE_PRESETS: Partial<CreateRechnungen> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['auftrag', 'betrag', 'waehrung', 'rechnungsdatum', 'faellig_am'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -366,7 +366,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="auftrag">{labelFor('auftrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="auftrag"
-          placeholder="Welcher Auftrag?"
+          placeholder=""
           items={auftraegeListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('auftraege', r.fields as Record<string, unknown>) || r.record_id,
@@ -386,7 +386,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="rechnungsnummer">{labelFor('rechnungsnummer')}</Label>
         <Input
           id="rechnungsnummer"
-          placeholder="z. B. RE-2026-001"
+          placeholder=""
           value={fields.rechnungsnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, rechnungsnummer: e.target.value }))}
         />
@@ -401,7 +401,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'betrag')}
-          placeholder="z. B. 1250,00"
+          placeholder=""
           value={fields.betrag !== undefined ? fields.betrag : (computedValues['betrag'] ?? '')}
           onChange={e => setFields(f => ({ ...f, betrag: clampNumberValue(formEnhancements, 'betrag', e.target.value) }))}
         />
@@ -464,7 +464,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="rechnungsdatum">{labelFor('rechnungsdatum')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="rechnungsdatum"
-          placeholder="Wann wurde sie gestellt?"
+          placeholder=""
           mode="date"
           value={fields.rechnungsdatum ?? null}
           onChange={v => setFields(f => ({ ...f, rechnungsdatum: v ?? undefined }))}
@@ -480,7 +480,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="faellig_am">{labelFor('faellig_am')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="faellig_am"
-          placeholder="Bis wann zahlbar?"
+          placeholder=""
           mode="date"
           value={fields.faellig_am ?? null}
           onChange={v => setFields(f => ({ ...f, faellig_am: v ?? undefined }))}
@@ -496,7 +496,7 @@ export function RechnungenDialog({ open, onClose, onSubmit, defaultValues, recor
         <Label htmlFor="bezahlt_am">{labelFor('bezahlt_am')}</Label>
         <DatePicker
           id="bezahlt_am"
-          placeholder="Wann wurde bezahlt?"
+          placeholder=""
           mode="date"
           value={fields.bezahlt_am ?? null}
           onChange={v => setFields(f => ({ ...f, bezahlt_am: v ?? undefined }))}

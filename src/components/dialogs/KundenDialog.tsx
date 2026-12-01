@@ -13,7 +13,7 @@
  *  ✓ useState<KundenDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Kunden, LookupValue } from '@/types/app';
+import type { Kunden, LookupValue, CreateKunden } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile } from '@/services/livingAppsService';
 import {
@@ -90,7 +90,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
   }, [fields, normalizedDefaults]);
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {};
+  const PLAN_CREATE_PRESETS: Partial<CreateKunden> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['firmenname', 'waehrung', 'zahlungsziel_tage'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -316,7 +316,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="firmenname">{labelFor('firmenname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="firmenname"
-          placeholder="z. B. Müller Logistik GmbH"
+          placeholder=""
           value={fields.firmenname ?? ''}
           onChange={e => setFields(f => ({ ...f, firmenname: e.target.value }))}
           required
@@ -331,7 +331,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="ansprechpartner_vorname">{labelFor('ansprechpartner_vorname')}</Label>
         <Input
           id="ansprechpartner_vorname"
-          placeholder="z. B. Anna"
+          placeholder=""
           value={fields.ansprechpartner_vorname ?? ''}
           onChange={e => setFields(f => ({ ...f, ansprechpartner_vorname: e.target.value }))}
         />
@@ -342,7 +342,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="ansprechpartner_nachname">{labelFor('ansprechpartner_nachname')}</Label>
         <Input
           id="ansprechpartner_nachname"
-          placeholder="z. B. Schmidt"
+          placeholder=""
           value={fields.ansprechpartner_nachname ?? ''}
           onChange={e => setFields(f => ({ ...f, ansprechpartner_nachname: e.target.value }))}
         />
@@ -368,7 +368,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
           id="email"
           type="email"
           inputMode="email"
-          placeholder="z. B. anna@mueller-logistik.de"
+          placeholder=""
           value={fields.email ?? ''}
           onChange={e => setFields(f => ({ ...f, email: e.target.value }))}
         />
@@ -379,7 +379,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="strasse">{labelFor('strasse')}</Label>
         <Input
           id="strasse"
-          placeholder="z. B. Hafenstraße"
+          placeholder=""
           value={fields.strasse ?? ''}
           onChange={e => setFields(f => ({ ...f, strasse: e.target.value }))}
         />
@@ -390,7 +390,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="hausnummer">{labelFor('hausnummer')}</Label>
         <Input
           id="hausnummer"
-          placeholder="z. B. 12a"
+          placeholder=""
           value={fields.hausnummer ?? ''}
           onChange={e => setFields(f => ({ ...f, hausnummer: e.target.value }))}
         />
@@ -401,7 +401,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="plz">{labelFor('plz')}</Label>
         <Input
           id="plz"
-          placeholder="z. B. 20457"
+          placeholder=""
           value={fields.plz ?? ''}
           onChange={e => setFields(f => ({ ...f, plz: e.target.value }))}
         />
@@ -412,7 +412,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
         <Label htmlFor="ort">{labelFor('ort')}</Label>
         <Input
           id="ort"
-          placeholder="z. B. Hamburg"
+          placeholder=""
           value={fields.ort ?? ''}
           onChange={e => setFields(f => ({ ...f, ort: e.target.value }))}
         />
@@ -476,7 +476,7 @@ export function KundenDialog({ open, onClose, onSubmit, defaultValues, recordId,
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'zahlungsziel_tage')}
-          placeholder="z. B. 14"
+          placeholder=""
           value={fields.zahlungsziel_tage !== undefined ? fields.zahlungsziel_tage : (computedValues['zahlungsziel_tage'] ?? '')}
           onChange={e => setFields(f => ({ ...f, zahlungsziel_tage: clampNumberValue(formEnhancements, 'zahlungsziel_tage', e.target.value) }))}
         />

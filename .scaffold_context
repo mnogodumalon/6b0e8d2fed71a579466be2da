@@ -14,7 +14,7 @@ index.css is pre-generated with the shared design system. Do NOT edit it.
 src/config/ai-features.ts is editable — set AI_PHOTO_SCAN['Entity'] = true to enable photo scan in dialogs.
 NEVER use Bash cat/echo/heredoc for file operations — always use Read/Write/Edit tools.
 
-Generated 216 scaffold files:
+Generated 208 scaffold files:
   - src/App.tsx
   - src/i18n/index.ts
   - src/i18n/common.ts
@@ -24,8 +24,6 @@ Generated 216 scaffold files:
   - src/types/la-widgets.d.ts
   - src/components/PageShell.tsx
   - src/components/ActionsSidebar.tsx
-  - src/pages/DashboardOverview.tsx
-  - src/pages/views/BeamerView.tsx
   - src/pages/DashboardReady.tsx
   - src/components/DashboardStates.tsx
   - src/components/ConfirmDialog.tsx
@@ -56,14 +54,6 @@ Generated 216 scaffold files:
   - src/components/DatePicker.tsx
   - .placeholder-tasks.json
   - src/config/form-enhancements/types.ts
-  - src/config/form-enhancements/Teams.ts
-  - src/config/form-enhancements/Mitarbeiter.ts
-  - src/config/form-enhancements/Kunden.ts
-  - src/config/form-enhancements/Wechselkurse.ts
-  - src/config/form-enhancements/Auftraege.ts
-  - src/config/form-enhancements/Einsaetze.ts
-  - src/config/form-enhancements/Rechnungen.ts
-  - src/config/form-enhancements/EingefrorenePlaene.ts
   - scripts/parse-formulas.mjs
   - scripts/apply-placeholders.mjs
   - src/config/intents.ts
@@ -82,6 +72,7 @@ Generated 216 scaffold files:
   - src/components/blocks/SuccessStep.tsx
   - src/components/blocks/StepNav.tsx
   - src/components/blocks/ChoiceGroup.tsx
+  - src/components/blocks/ChoiceChecks.tsx
   - src/components/blocks/FieldErrorSummary.tsx
   - src/components/blocks/Field.tsx
   - src/components/blocks/Bound.tsx
@@ -124,6 +115,7 @@ Generated 216 scaffold files:
   - src/lib/journey/submissions.ts
   - src/lib/journey/useOptionVote.ts
   - src/lib/journey/usePublicEntry.ts
+  - src/lib/journey/usePublicList.ts
   - src/lib/journey/index.ts
   - src/lib/journey/publicPort.ts
   - src/lib/journey/usePublicPage.ts
@@ -145,6 +137,8 @@ Generated 216 scaffold files:
   - src/config/entries.ts
   - src/components/public/DesignedVote.tsx
   - src/components/public/DesignedEntry.tsx
+  - src/components/public/DesignedList.tsx
+  - src/config/lists.ts
   - src/pages/public/designed/index.ts
   - _public/planned.json
   - scripts/check-journey.mjs
@@ -160,7 +154,6 @@ Generated 216 scaffold files:
   - src/lib/ai.ts
   - src/components/VersionCheck.tsx
   - src/components/AttachmentsSection.tsx
-  - src/config/ai-features.ts
   - src/lib/formatters.ts
   - src/lib/polish.ts
   - src/hooks/useDashboardData.ts
@@ -229,7 +222,6 @@ Generated 216 scaffold files:
   - src/components/EntityCrud.tsx
   - src/types/leaflet-plugins.d.ts
   - .lane-context.md
-  - src/theme/custom-colors.css
   - scripts/check-scheme.mjs
 
 ## The enrich() output contract

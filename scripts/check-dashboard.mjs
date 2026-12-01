@@ -440,7 +440,7 @@ if (gridIdx >= 0) {
 // owner's prompt asked for). The page opens the flow for the record:
 // flowActionFor(entity, field, id, value) from '@/config/plan'.
 {
-  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"status": [{"slug": "einsaetze-planen", "value": "geplant"}, {"slug": "zeiten-erfassen", "value": "in_arbeit"}, {"slug": "zahlung-erfassen", "value": "abgeschlossen"}]}}, "updateEinsaetzeEntry": {"entity": "einsaetze", "fields": {"bestaetigt": [{"slug": "einsatz-bestaetigen", "value": "true"}], "tatsaechlicher_beginn": [{"slug": "zeiten-erfassen"}], "tatsaechliches_ende": [{"slug": "zeiten-erfassen"}], "bemerkung": [{"slug": "zeiten-erfassen"}]}}, "updateRechnungenEntry": {"entity": "rechnungen", "fields": {"bezahlt_am": [{"slug": "zahlung-erfassen"}]}}};
+  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"status": [{"slug": "einsaetze-planen", "value": "geplant"}, {"slug": "zeiten-erfassen", "value": "in_arbeit"}, {"slug": "zahlung-erfassen", "value": "abgeschlossen"}]}}, "updateEinsaetzeEntry": {"entity": "einsaetze", "fields": {"bestaetigt": [{"slug": "einsatz-bestaetigen", "value": "true"}], "bemerkung": [{"slug": "zeiten-erfassen"}], "tatsaechliches_ende": [{"slug": "zeiten-erfassen"}], "tatsaechlicher_beginn": [{"slug": "zeiten-erfassen"}]}}, "updateRechnungenEntry": {"entity": "rechnungen", "fields": {"bezahlt_am": [{"slug": "zahlung-erfassen"}]}}};
   const callRe = /\b(update\w+Entry)\s*\(/g;
   let m;
   const hits = [];
@@ -472,7 +472,7 @@ if (gridIdx >= 0) {
 // says „not available“ (Abnahme 5, 04.11.2026: the moderation board's move to
 // FREIGEGEBEN never reached the built flow).
 {
-  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"status": [{"slug": "einsaetze-planen", "value": "geplant"}, {"slug": "zeiten-erfassen", "value": "in_arbeit"}, {"slug": "zahlung-erfassen", "value": "abgeschlossen"}]}}, "updateEinsaetzeEntry": {"entity": "einsaetze", "fields": {"bestaetigt": [{"slug": "einsatz-bestaetigen", "value": "true"}], "tatsaechlicher_beginn": [{"slug": "zeiten-erfassen"}], "tatsaechliches_ende": [{"slug": "zeiten-erfassen"}], "bemerkung": [{"slug": "zeiten-erfassen"}]}}, "updateRechnungenEntry": {"entity": "rechnungen", "fields": {"bezahlt_am": [{"slug": "zahlung-erfassen"}]}}};
+  const OWNED = {"updateAuftraegeEntry": {"entity": "auftraege", "fields": {"status": [{"slug": "einsaetze-planen", "value": "geplant"}, {"slug": "zeiten-erfassen", "value": "in_arbeit"}, {"slug": "zahlung-erfassen", "value": "abgeschlossen"}]}}, "updateEinsaetzeEntry": {"entity": "einsaetze", "fields": {"bestaetigt": [{"slug": "einsatz-bestaetigen", "value": "true"}], "bemerkung": [{"slug": "zeiten-erfassen"}], "tatsaechliches_ende": [{"slug": "zeiten-erfassen"}], "tatsaechlicher_beginn": [{"slug": "zeiten-erfassen"}]}}, "updateRechnungenEntry": {"entity": "rechnungen", "fields": {"bezahlt_am": [{"slug": "zahlung-erfassen"}]}}};
   const owned = new Set();
   for (const own of Object.values(OWNED)) for (const f of Object.keys(own.fields)) owned.add(`${own.entity}.${f}`);
   const dead = [];

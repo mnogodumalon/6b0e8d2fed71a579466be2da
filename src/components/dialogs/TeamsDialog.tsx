@@ -13,7 +13,7 @@
  *  ✓ useState<TeamsDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Teams } from '@/types/app';
+import type { Teams, CreateTeams } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile } from '@/services/livingAppsService';
 import {
@@ -72,7 +72,7 @@ export function TeamsDialog({ open, onClose, onSubmit, defaultValues, recordId, 
   }, [fields, normalizedDefaults]);
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {};
+  const PLAN_CREATE_PRESETS: Partial<CreateTeams> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['teamname', 'teamleiter_vorname', 'teamleiter_nachname'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -298,7 +298,7 @@ export function TeamsDialog({ open, onClose, onSubmit, defaultValues, recordId, 
         <Label htmlFor="teamname">{labelFor('teamname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="teamname"
-          placeholder="z. B. Team Nord"
+          placeholder=""
           value={fields.teamname ?? ''}
           onChange={e => setFields(f => ({ ...f, teamname: e.target.value }))}
           required
@@ -313,7 +313,7 @@ export function TeamsDialog({ open, onClose, onSubmit, defaultValues, recordId, 
         <Label htmlFor="teamleiter_vorname">{labelFor('teamleiter_vorname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="teamleiter_vorname"
-          placeholder="z. B. Anna"
+          placeholder=""
           value={fields.teamleiter_vorname ?? ''}
           onChange={e => setFields(f => ({ ...f, teamleiter_vorname: e.target.value }))}
           required
@@ -328,7 +328,7 @@ export function TeamsDialog({ open, onClose, onSubmit, defaultValues, recordId, 
         <Label htmlFor="teamleiter_nachname">{labelFor('teamleiter_nachname')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Input
           id="teamleiter_nachname"
-          placeholder="z. B. Schmidt"
+          placeholder=""
           value={fields.teamleiter_nachname ?? ''}
           onChange={e => setFields(f => ({ ...f, teamleiter_nachname: e.target.value }))}
           required
@@ -358,7 +358,7 @@ export function TeamsDialog({ open, onClose, onSubmit, defaultValues, recordId, 
           id="teamleiter_email"
           type="email"
           inputMode="email"
-          placeholder="z. B. anna.schmidt@firma.de"
+          placeholder=""
           value={fields.teamleiter_email ?? ''}
           onChange={e => setFields(f => ({ ...f, teamleiter_email: e.target.value }))}
         />

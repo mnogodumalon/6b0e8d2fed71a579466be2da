@@ -66,7 +66,32 @@ export interface EntryDesign {
   entries: 'list' | 'count' | 'hidden';
   /** the form in steps (each with its heading and fields, every visitor field in exactly one); [] = one card */
   steps: Array<{ title: string; fields: string[] }>;
+  /** a last step „Alles richtig?“ before the send */
+  review: boolean;
 }
 
 /** slug → the design of an ENTRY page. Empty when the plan has no such page. */
 export const ENTRY_DESIGNS: Record<string, EntryDesign> = {};
+
+/** How a page visitors only READ looks (shape `list`: a directory, a map, the dates). Decided by the plan's
+ *  design call, held against the page's columns before the code (`page_hooks.list_design`). */
+export interface ListDesign {
+  head: 'plain' | 'invitation';
+  eyebrow: string;
+  lead: string;
+  /** cards · a dense list · a map (only a page that lists a place) */
+  view: 'cards' | 'list' | 'map';
+  /** the field that names a record */
+  title: string;
+  /** further listed fields, in order */
+  details: string[];
+  /** listed choice fields a visitor narrows by */
+  filters: string[];
+  /** a search box over the listed text fields */
+  search: boolean;
+  /** the sentence when nothing is to show ('' = the renderer's own) */
+  empty: string;
+}
+
+/** slug → the design of a LIST page. Empty when the plan has no such page. */
+export const LIST_DESIGNS: Record<string, ListDesign> = {};

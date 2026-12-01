@@ -13,7 +13,7 @@
  *  ✓ useState<WechselkurseDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Wechselkurse, LookupValue } from '@/types/app';
+import type { Wechselkurse, LookupValue, CreateWechselkurse } from '@/types/app';
 import { APP_IDS, LOOKUP_OPTIONS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile } from '@/services/livingAppsService';
 import {
@@ -91,7 +91,7 @@ export function WechselkurseDialog({ open, onClose, onSubmit, defaultValues, rec
   }, [fields, normalizedDefaults]);
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {};
+  const PLAN_CREATE_PRESETS: Partial<CreateWechselkurse> = {};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['waehrung', 'kurs_zu_euro', 'gueltig_ab'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -357,7 +357,7 @@ export function WechselkurseDialog({ open, onClose, onSubmit, defaultValues, rec
           inputMode="decimal"
           step="any"
           {...numberInputProps(formEnhancements, 'kurs_zu_euro')}
-          placeholder="z. B. 1,05"
+          placeholder=""
           value={fields.kurs_zu_euro !== undefined ? fields.kurs_zu_euro : (computedValues['kurs_zu_euro'] ?? '')}
           onChange={e => setFields(f => ({ ...f, kurs_zu_euro: clampNumberValue(formEnhancements, 'kurs_zu_euro', e.target.value) }))}
         />
@@ -371,7 +371,7 @@ export function WechselkurseDialog({ open, onClose, onSubmit, defaultValues, rec
         <Label htmlFor="gueltig_ab">{labelFor('gueltig_ab')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="gueltig_ab"
-          placeholder="Ab wann gilt der Kurs?"
+          placeholder=""
           mode="date"
           value={fields.gueltig_ab ?? null}
           onChange={v => setFields(f => ({ ...f, gueltig_ab: v ?? undefined }))}

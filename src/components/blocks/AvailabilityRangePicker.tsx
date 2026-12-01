@@ -244,6 +244,7 @@ export function AvailabilityRangePicker({
                       type="button"
                       disabled={past}
                       data-day={iso}
+                      data-blocked={nightBlocked ? '' : undefined}
                       aria-label={format(d, 'PPP', { locale })}
                       aria-pressed={isFrom || isTo}
                       className={`h-10 w-10 text-sm flex items-center justify-center transition-colors ${shape} ${cls}`}

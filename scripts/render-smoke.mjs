@@ -81,6 +81,8 @@ const CERTAIN = [
   /^does not bundle/,
   /^crashes (while|when|after|on) /,
   /^sends a place the platform refuses/,
+  /^sends a choice the platform refuses/,
+  /^sends a value the platform refuses/,
   /^sends without a field the grant requires/,
   /^sends a field the grant does not list/,
   /^sends the parent reference the record's door presets/,
@@ -1005,6 +1007,45 @@ function geoRefusal(entity, key, log, json) {
     detail: "The given dict must contain the key 'info', but doesn't.", status: 400 }, 400);
 }
 
+// The platform refuses a value its field's TYPE cannot hold (400 illegal_field_value) — as strict here
+// (0.0.598): a choice that is not one of the options (a free text, a label instead of the key, 0.0.591),
+// a yes/no that is no boolean (live: Dispo Zentrale 0.0.589, `bestaetigt: "true"` from a one-click), a
+// number that is no number, a date not `YYYY-MM-DD`, a date with time not `YYYY-MM-DDTHH:MM`.
+// Returns `{ key, why, type }` of the first such field, or null. Nothing leaves this door unjudged:
+// `VALUE_KINDS` names every fulltype family it decides (the completeness test reads it).
+const VALUE_KINDS = ['lookup', 'multiplelookup', 'bool', 'number', 'date/date', 'date/datetime', 'string', 'text', 'applookup', 'multipleapplookup', 'geo', 'file', 'signature'];
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MINUTE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/;
+function choiceProblem(entity, fields) {
+  const controls = (apps[entity] || {}).controls || {};
+  for (const [k, v] of Object.entries(fields || {})) {
+    if (v === null || v === undefined || v === '') continue;
+    const ctrl = controls[k] || {};
+    const ft = String(ctrl.fulltype || '');
+    if (/^(multiple)?lookup\//.test(ft)) {
+      const options = ctrl.lookup_data && typeof ctrl.lookup_data === 'object' ? Object.keys(ctrl.lookup_data) : [];
+      if (!options.length) continue;
+      const keys = (Array.isArray(v) ? v : [v]).map(x => (x && typeof x === 'object' && 'key' in x ? x.key : x));
+      if (/^lookup\//.test(ft) && Array.isArray(v)) return { key: k, why: 'not an option', type: 'lookup' };
+      if (keys.some(x => !options.includes(String(x)))) return { key: k, why: 'not an option', type: 'lookup' };
+    } else if (/^bool/.test(ft)) {
+      if (typeof v !== 'boolean') return { key: k, why: `not a yes/no: ${JSON.stringify(v)}`, type: 'bool' };
+    } else if (/^number/.test(ft)) {
+      if (typeof v !== 'number' || !Number.isFinite(v)) return { key: k, why: `not a number: ${JSON.stringify(v)}`, type: 'number' };
+    } else if (ft === 'date/date') {
+      if (typeof v !== 'string' || !DAY_RE.test(v)) return { key: k, why: `not a date YYYY-MM-DD: ${JSON.stringify(v)}`, type: 'date' };
+    } else if (/^date\/datetime/.test(ft)) {
+      if (typeof v !== 'string' || !MINUTE_RE.test(v)) return { key: k, why: `not a date with time YYYY-MM-DDTHH:MM: ${JSON.stringify(v)}`, type: 'datetime' };
+    }
+  }
+  return null;
+}
+function choiceRefusal(entity, bad, log, json) {
+  log.refused = [...(log.refused || []), `${entity}: ${bad.key} (${bad.why})`];
+  return json({ type: 'illegal_field_value', title: 'Illegal field value', control_identifier: bad.key, control_type: bad.type,
+    detail: bad.type === 'lookup' ? 'The given value is not one of the options.' : `The given value does not fit the field (${bad.why}).`, status: 400 }, 400);
+}
+
 // ── 4. The mocked network ─────────────────────────────────────────────────────
 // EF-51: the fixture's doors per parent record
 const DOOR_RE = /\/grants\/smoke-(read|write)-([0-9a-f]{24})(\/|\?|$)/;
@@ -1103,7 +1144,9 @@ function makeFetch(cfg, log) {
           let sent = {};
           try { sent = JSON.parse(init && init.body || '{}').fields || {}; } catch { /* body not JSON */ }
           const badGeo = entity ? geoProblem(entity, sent) : null;
+          const badChoice = choiceProblem(entity, sent);
           if (badGeo) return geoRefusal(entity, badGeo, log, json);
+          if (badChoice) return choiceRefusal(entity, badChoice, log, json);
         }
         log.mutations.push(`${method} ${m[1]} ${m[2]} key=${hdr('X-Record-Key') ? 'yes' : 'no'} token=${hdr('X-Captcha-Token') ? 'yes' : 'no'}`);
         if (!page) return json({ type: 'about:blank', title: 'Method not allowed', status: 405 }, 405);
@@ -1185,6 +1228,9 @@ function makeFetch(cfg, log) {
               detail: `Missing required fields: ${missing.join(', ')}`, status: 400 }, 400);
           }
         }
+        // the grant's checks first (unlisted, missing), then the value itself — as the platform answers
+        const badChoice = choiceProblem(entityByAppId(m[1]) || '', fields);
+        if (badChoice) return choiceRefusal(entityByAppId(m[1]), badChoice, log, json);
         const id = hex24('created:' + log.created.length);
         const violation = consentViolation(entityByAppId(m[1]), fields);
         if (violation) (log.consent ??= []).push(violation);
@@ -1219,7 +1265,9 @@ function makeFetch(cfg, log) {
         let fields = {};
         try { fields = JSON.parse(init && init.body || '{}').fields || {}; } catch { /* body not JSON */ }
         const badGeo = geoProblem(entity, fields);
+        const badChoice = choiceProblem(entity, fields);
         if (badGeo) return geoRefusal(entity, badGeo, log, json);
+        if (badChoice) return choiceRefusal(entity, badChoice, log, json);
         rec.fields = { ...rec.fields, ...fields };
         rec.updated_at = new Date().toISOString().slice(0, 19);
         log.updated.push({ app_id: m[1], id: m[2], fields });
@@ -1237,7 +1285,9 @@ function makeFetch(cfg, log) {
         const id = hex24('created:' + log.created.length);
         const entity = entityByAppId(m[1]);
         const badGeo = geoProblem(entity || '', fields);
+        const badChoice = choiceProblem(entity || '', fields);
         if (badGeo) return geoRefusal(entity, badGeo, log, json);
+        if (badChoice) return choiceRefusal(entity, badChoice, log, json);
         const rec = { id, fields, created_at: new Date().toISOString().slice(0, 19), updated_at: null };
         if (entity) recordsFor(entity)[id] = rec;
         log.created.push({ app_id: m[1], fields });
@@ -1480,8 +1530,23 @@ function noteAsked(el) {
   if (name) askedKeys.add(String(name).replace(/^[^-]*-/, '').toLowerCase()), askedKeys.add(String(name).toLowerCase());
 }
 
+/** A standalone yes/no the visitor must tick: a consent by its words, or a bool the structure requires. */
+function requiredBool(el, lbl) {
+  const words = `${el.id || ''} ${el.getAttribute('name') || ''} ${el.getAttribute('aria-label') || ''} ${lbl ? text(lbl) : ''}`;
+  if (CONSENT_RE.test(words)) return true;
+  const key = String(el.id || el.getAttribute('name') || '').replace(/^[^-]*-/, '');
+  return Boolean(key) && Object.values(apps).some(a => {
+    const c = ((a && a.controls) || {})[key];
+    return c && c.required && String(c.fulltype || '').startsWith('bool');
+  });
+}
+
 function fillStep(region, doc) {
   const actions = [];
+  // a date pair drawn as ONE calendar asks for both its fields
+  for (const el of Array.from(region.querySelectorAll('[data-range-keys]'))) {
+    for (const k of String(el.getAttribute('data-range-keys') || '').split(/\s+/).filter(Boolean)) askedKeys.add(k.toLowerCase());
+  }
   // Cards / pills (EntitySelectStep, ChoiceGroup): pick the first one when nothing is picked.
   for (const group of region.querySelectorAll('[role="radiogroup"], [role="group"]')) {
     const options = Array.from(group.querySelectorAll('[role="radio"], [role="checkbox"]')).filter(visible);
@@ -1493,12 +1558,16 @@ function fillStep(region, doc) {
   // A single checkbox or switch (shadcn: `button role="checkbox"`, outside any
   // group) IS the control for a bool field — the walk notes it and leaves its
   // default alone (gold-18, 03.11.2026: every unticked bool of the Schreibliste
-  // counted as „no step asked for it“).
+  // counted as „no step asked for it“). A REQUIRED one — a consent, „AGB gelesen“ — is ticked: a
+  // visitor cannot send without it (catalogue row 20: the walk left the consent empty and read its own
+  // untouched box as „the form cannot be sent“).
   for (const el of region.querySelectorAll('[role="checkbox"], [role="switch"]')) {
     if (!visible(el) || el.closest('[role="radiogroup"], [role="group"]')) continue;
     noteAsked(el);
     const lbl = el.id && region.querySelector(`label[for="${el.id}"]`);
     if (lbl) actions.push(`bool ${text(lbl).slice(0, 30)}`);
+    const checked = el.getAttribute('aria-checked') === 'true' || el.checked === true;
+    if (!checked && requiredBool(el, lbl)) { click(el); actions.push('tick required'); }
   }
   const cards = Array.from(region.querySelectorAll('button[aria-pressed]')).filter(v => visible(v) && !v.hasAttribute('data-day'));
   if (cards.length > 0 && !cards.some(c => c.getAttribute('aria-pressed') === 'true')) {
@@ -1511,9 +1580,15 @@ function fillStep(region, doc) {
     if (pressed.length >= 2 || days.length < 2) continue;
     const todayIso = isoDate(0);
     const future = days.filter(b => b.getAttribute('data-day') > todayIso);
-    const pick = future.length >= 2 ? future : days;
+    const pool = future.length >= 2 ? future : days;
+    // arrive on a free night (a taken night refuses the click, `data-blocked`), leave the next day —
+    // a taken day may be a departure (checkout-only)
+    const fromIdx = pool.findIndex((b, i) => !b.hasAttribute('data-blocked') && i + 1 < pool.length);
+    const pick = fromIdx >= 0 ? [pool[fromIdx], pool[fromIdx + 1]] : pool;
     click(pick[0]); actions.push(`range from ${pick[0].getAttribute('data-day')}`);
-    if (pick[1]) { click(pick[1]); actions.push(`range to ${pick[1].getAttribute('data-day')}`); }
+    // the departure in a task of its own: React renders the arrival in a microtask, and a second click
+    // in the same task would see no arrival yet (a person never clicks twice in one task); `settle` waits
+    if (pick[1]) { const to = pick[1]; setTimeout(() => click(to), 0); actions.push(`range to ${to.getAttribute('data-day')}`); }
   }
   // Combobox pickers: open, take the first option.
   for (const box of region.querySelectorAll('input[role="combobox"]')) {
@@ -2090,6 +2165,7 @@ async function smokePage(page) {
       }
     }
 
+    const designedPage = /(^|\/)designed\//.test(String(page.component || ''));
     const isWizard = Boolean(doc.querySelector('[aria-current="step"], [data-journey-next], [data-journey-summary]'));
     if (!isWizard) {
       // A landing page or a one-screen form: rendered without a crash, with
@@ -2102,7 +2178,8 @@ async function smokePage(page) {
       const planned = plannedFields(page);
       if (planned.length) {
         const lowered = body.toLowerCase();
-        const asked = key => Boolean(doc.querySelector(`[name="${key}"], [data-key="${key}"], [id="${key}"], [id$="-${key}"]`)) || askedKeys.has(key.toLowerCase());
+        // a date pair drawn as ONE calendar names both its fields (`data-range-keys`, designed booking pages)
+        const asked = key => Boolean(doc.querySelector(`[name="${key}"], [data-key="${key}"], [id="${key}"], [id$="-${key}"], [data-range-keys~="${key}"]`)) || askedKeys.has(key.toLowerCase());
         const never = planned.filter(({ entity, key }) => !asked(key) && !lowered.includes(String(labelOfField(entity, key)).toLowerCase()));
         pageReport.soll = { planned: planned.length, missing: never.map(f => `${f.entity}.${f.key}`) };
         if (never.length) {
@@ -2129,7 +2206,7 @@ async function smokePage(page) {
             const boxes = Array.from(doc.querySelectorAll('input[type="checkbox"], [role="checkbox"]')).filter(el => {
               const id = el.getAttribute('id');
               const label = (id && doc.querySelector(`label[for="${id}"]`)) || el.closest('label') || el.parentElement;
-              return CONSENT_RE.test(`${el.getAttribute('name') || ''} ${el.getAttribute('aria-label') || ''} ${text(label)}`);
+              return CONSENT_RE.test(`${id || ''} ${el.getAttribute('name') || ''} ${el.getAttribute('aria-label') || ''} ${text(label)}`);
             });
             for (const b of boxes) {
               const checked = b.getAttribute('aria-checked') === 'true' || b.checked === true;
@@ -2191,12 +2268,25 @@ async function smokePage(page) {
           return pageReport;
         }
       }
+      // stage 4: a designed LIST page shows what its door served — a page that reads records and shows
+      // none of them (a wrong field, a filter the code applies by itself) reads as „nothing here“
+      const listPlan = !page.internal && planData ? (planData.public_pages || []).find(p => p && p.slug === page.slug) : null;
+      if (designedPage && listPlan && !(listPlan.creates || []).length && (listPlan.lists || []).length === 1) {
+        const ent = listPlan.lists[0].entity;
+        const served = ent && apps[ent] ? Object.keys(recordsFor(ent)).length : 0;
+        const shownRows = doc.querySelectorAll('[data-list-record]').length;
+        pageReport.steps.push({ step: 'list', served, shown: shownRows });
+        if (served && !shownRows) {
+          fail(`the list shows none of the ${served} '${ent}' records its door served — a page that only shows must show them`);
+          pageReport.result = 'list-empty';
+          return pageReport;
+        }
+      }
       pageReport.result = pageReport.errors.length ? 'empty' : 'rendered';
       pageReport.steps.push({ step: 0, label: 'page', text: body.slice(0, 300) });
       return pageReport;
     }
 
-    const designedPage = /(^|\/)designed\//.test(String(page.component || ''));
     const failHidden = (n, what) => {
       fail(`step ${n} asks for »${what}« and shows no input for it` + (designedPage ? '' : ' — or the page draws that control without the form\'s id (form.fieldId(key))'));
       pageReport.result = 'step-asks-hidden';
@@ -2537,7 +2627,11 @@ for (const page of pages) {
   const r = await smokePage(page);
   // EF-33: a field the grant does not list was sent (the mock refused it like the platform)
   for (const refused of r.refused || []) {
-    const msg = /\(geo without info\)$/.test(refused)
+    const msg = /\(not an option\)$/.test(refused)
+      ? `sends a choice the platform refuses — ${refused} (400 illegal_field_value): a choice is one of the field's option keys — bind it with <Bound> (ChoiceGroup, ChoiceChecks), never a free text or a label`
+      : /\(not a (yes\/no|number|date)/.test(refused)
+      ? `sends a value the platform refuses — ${refused} (400 illegal_field_value): a yes/no is true/false, a number a number, a date YYYY-MM-DD, a date with time YYYY-MM-DDTHH:MM — never their text`
+      : /\(geo without info\)$/.test(refused)
       ? `sends a place the platform refuses — ${refused} (400 illegal_field_value): bind the field with <Bound>/<GeoField {...form.geo(key)} />, never build { lat, long } by hand`
       : /: missing /.test(refused)
       ? `sends without a field the grant requires — ${refused} (the platform answers 400 missing_fields): every required field comes from the form, values, link or a preset`

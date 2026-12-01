@@ -13,7 +13,7 @@
 // plan IS the Schreibliste — there is no way to spell a write outside it.
 
 import { INTENTS } from '@/config/intents';
-
+import type { CreateEinsaetze } from '@/types/app';
 export const SYSTEM_ASSIGNED: Record<string, string[]> = {
   "rechnungen": [
     "rechnungsnummer"
@@ -40,7 +40,7 @@ export const PLAN_SENTENCES: Record<string, string[]> = {
   ],
   "rechnung-schreiben": [
     "Legt an: rechnungen",
-    "Automatisch: waehrung (übernommen aus auftraege.kunde.waehrung), rechnungsdatum (heutiges Datum, automatisch), faellig_am (Rechnungsdatum plus Zahlungsziel in Tagen des Kunden des Auftrags)"
+    "Automatisch: waehrung (übernommen aus auftraege.kunde.waehrung), faellig_am (Rechnungsdatum plus Zahlungsziel in Tagen des Kunden des Auftrags), rechnungsdatum (heutiges Datum, automatisch)"
   ],
   "zahlung-erfassen": [
     "Ändert: auftraege, rechnungen",
@@ -58,17 +58,9 @@ export const NOUNS: Record<string, { one: string; many: string }> = {
     "one": "Team",
     "many": "Teams"
   },
-  "mitarbeiter": {
-    "one": "Mitarbeiter",
-    "many": "Mitarbeiter"
-  },
   "kunden": {
     "one": "Kunde",
     "many": "Kunden"
-  },
-  "wechselkurse": {
-    "one": "Wechselkurs",
-    "many": "Wechselkurse"
   },
   "auftraege": {
     "one": "Auftrag",
@@ -81,6 +73,14 @@ export const NOUNS: Record<string, { one: string; many: string }> = {
   "rechnungen": {
     "one": "Rechnung",
     "many": "Rechnungen"
+  },
+  "mitarbeiter": {
+    "one": "Mitarbeiter",
+    "many": "Mitarbeiter"
+  },
+  "wechselkurse": {
+    "one": "Wechselkurs",
+    "many": "Wechselkurse"
   },
   "eingefrorene_plaene": {
     "one": "Eingefrorener Plan",
@@ -156,7 +156,7 @@ export const FLOW_OWNED: Record<string, Record<string, FlowOwner[]>> = {
         "value": "true"
       }
     ],
-    "tatsaechlicher_beginn": [
+    "bemerkung": [
       {
         "slug": "zeiten-erfassen"
       }
@@ -166,7 +166,7 @@ export const FLOW_OWNED: Record<string, Record<string, FlowOwner[]>> = {
         "slug": "zeiten-erfassen"
       }
     ],
-    "bemerkung": [
+    "tatsaechlicher_beginn": [
       {
         "slug": "zeiten-erfassen"
       }
@@ -199,25 +199,37 @@ export function flowLinkFor(entity: string, field: string, recordId: string, toV
  *  the values it writes (fixed, today/now). flowActionFor runs it in place.
  *  Key '*' with `pick`: the flow's one input is a chosen record the caller
  *  already knows — `flowActionFor(entity, field, id, <chosen id>)` writes it. */
-export const FLOW_ONE_CLICK: Record<string, Record<string, Record<string, { slug: string; sets: Record<string, string | { rel: 'today' | 'now' }>; pick?: string }>>> = {
-  "einsaetze": {
-    "bestaetigt": {
-      "true": {
-        "slug": "einsatz-bestaetigen",
-        "sets": {
-          "bestaetigt": "true"
-        }
+type Moment = { rel: 'today' | 'now' };
+/** The values a one-click writes, typed by the entity's create shape: a yes/no is `true`, never the text
+ *  "true" (Dispo Zentrale 0.0.589: the platform answered 400 illegal_field_value) — tsc refuses the text. */
+interface OneClick { slug: string; sets: Record<string, unknown>; pick?: string }
+type OneClickSets<T> = { [K in keyof T]?: T[K] | Moment };
+function oneClickOf<T>() {
+  return (m: Record<string, Record<string, { slug: string; sets: OneClickSets<T>; pick?: string }>>): Record<string, Record<string, OneClick>> => m as unknown as Record<string, Record<string, OneClick>>;
+}
+export const FLOW_ONE_CLICK: Record<string, Record<string, Record<string, OneClick>>> = {
+  "einsaetze": oneClickOf<CreateEinsaetze>()({
+  "bestaetigt": {
+    "true": {
+      "slug": "einsatz-bestaetigen",
+      "sets": {
+        "bestaetigt": true
       }
     }
   }
+})
 };
 
-function oneClickValues(sets: Record<string, string | { rel: 'today' | 'now' }>): Record<string, unknown> {
+function isMoment(v: unknown): v is Moment {
+  return typeof v === 'object' && v !== null && !Array.isArray(v) && 'rel' in v;
+}
+
+function oneClickValues(sets: Record<string, unknown>): Record<string, unknown> {
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   return Object.fromEntries(Object.entries(sets).map(([k, v]) =>
-    [k, typeof v === 'string' ? v : v.rel === 'today' ? day : `${day}T${pad(now.getHours())}:${pad(now.getMinutes())}`]));
+    [k, !isMoment(v) ? v : v.rel === 'today' ? day : `${day}T${pad(now.getHours())}:${pad(now.getMinutes())}`]));
 }
 
 /** entity → yes/no field → the reference to its parent: ONE child per parent holds it (EF-25). */

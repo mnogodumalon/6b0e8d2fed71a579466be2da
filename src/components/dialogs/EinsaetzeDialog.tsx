@@ -15,7 +15,7 @@
  *  ✓ useState<EinsaetzeDialogDefaults | undefined>(undefined)
  */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import type { Einsaetze, Auftraege, Mitarbeiter } from '@/types/app';
+import type { Einsaetze, Auftraege, Mitarbeiter, CreateEinsaetze } from '@/types/app';
 import { APP_IDS } from '@/types/app';
 import { extractRecordId, createRecordUrl, cleanFieldsForApi, getUserProfile, LivingAppsService } from '@/services/livingAppsService';
 import {
@@ -131,7 +131,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
   }
   // Fields the plan assigns to a tool (empty without a plan).
   const SYSTEM_ASSIGNED: string[] = [];
-  const PLAN_CREATE_PRESETS: Record<string, unknown> = {"bestaetigt": "false"};
+  const PLAN_CREATE_PRESETS: Partial<CreateEinsaetze> = {"bestaetigt": false};
   const [showErrors, setShowErrors] = useState(false);
   const REQUIRED_FIELDS = ['auftrag', 'mitarbeiter', 'geplanter_beginn', 'geplantes_ende'] as const;
   const missingRequired = REQUIRED_FIELDS.filter(k => {
@@ -373,7 +373,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="auftrag">{labelFor('auftrag')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="auftrag"
-          placeholder="Welcher Auftrag?"
+          placeholder=""
           items={auftraegeListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('auftraege', r.fields as Record<string, unknown>) || r.record_id,
@@ -393,7 +393,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="mitarbeiter">{labelFor('mitarbeiter')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <Combobox
           id="mitarbeiter"
-          placeholder="Welcher Mitarbeiter?"
+          placeholder=""
           items={mitarbeiterListAll.map(r => ({
             id: r.record_id,
             label: displayNameOf('mitarbeiter', r.fields as Record<string, unknown>) || r.record_id,
@@ -413,7 +413,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="geplanter_beginn">{labelFor('geplanter_beginn')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="geplanter_beginn"
-          placeholder="Wann beginnt der Einsatz?"
+          placeholder=""
           mode="datetime"
           value={fields.geplanter_beginn ?? null}
           onChange={v => setFields(f => ({ ...f, geplanter_beginn: v ?? undefined }))}
@@ -429,7 +429,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="geplantes_ende">{labelFor('geplantes_ende')} <span className="text-destructive" aria-hidden="true">*</span></Label>
         <DatePicker
           id="geplantes_ende"
-          placeholder="Wann endet der Einsatz?"
+          placeholder=""
           mode="datetime"
           value={fields.geplantes_ende ?? null}
           onChange={v => setFields(f => ({ ...f, geplantes_ende: v ?? undefined }))}
@@ -458,7 +458,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="tatsaechlicher_beginn">{labelFor('tatsaechlicher_beginn')}</Label>
         <DatePicker
           id="tatsaechlicher_beginn"
-          placeholder="Wann ging es wirklich los?"
+          placeholder=""
           mode="datetime"
           value={fields.tatsaechlicher_beginn ?? null}
           onChange={v => setFields(f => ({ ...f, tatsaechlicher_beginn: v ?? undefined }))}
@@ -470,7 +470,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="tatsaechliches_ende">{labelFor('tatsaechliches_ende')}</Label>
         <DatePicker
           id="tatsaechliches_ende"
-          placeholder="Wann wurde er beendet?"
+          placeholder=""
           mode="datetime"
           value={fields.tatsaechliches_ende ?? null}
           onChange={v => setFields(f => ({ ...f, tatsaechliches_ende: v ?? undefined }))}
@@ -482,7 +482,7 @@ export function EinsaetzeDialog({ open, onClose, onSubmit, defaultValues, record
         <Label htmlFor="bemerkung">{labelFor('bemerkung')}</Label>
         <Textarea
           id="bemerkung"
-          placeholder="Hinweise zum Einsatz"
+          placeholder=""
           value={fields.bemerkung ?? ''}
           onChange={e => setFields(f => ({ ...f, bemerkung: e.target.value }))}
           rows={3}
