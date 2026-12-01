@@ -43,6 +43,14 @@ export type MessageFieldKey<E extends EntityKey> = E extends keyof MessageFields
 
 export const REQUIRED_MESSAGES: { [E in EntityKey]?: Partial<Record<MessageFieldKey<E>, string>> } = {
   // <custom:messages>
+  teams: { teamname: "Bitte den Teamnamen eingeben.", teamleiter_vorname: "Bitte den Vornamen des Teamleiters eingeben.", teamleiter_nachname: "Bitte den Nachnamen des Teamleiters eingeben." },
+  mitarbeiter: { vorname: "Bitte den Vornamen eingeben.", nachname: "Bitte den Nachnamen eingeben.", rolle: "Bitte eine Rolle auswählen." },
+  kunden: { firmenname: "Bitte den Firmennamen eingeben.", waehrung: "Bitte die Abrechnungswährung wählen.", zahlungsziel_tage: "Bitte das Zahlungsziel in Tagen eingeben." },
+  wechselkurse: { waehrung: "Bitte die Währung wählen.", kurs_zu_euro: "Bitte den Kurs zu Euro eingeben.", gueltig_ab: "Bitte das Datum wählen, ab dem der Kurs gilt." },
+  auftraege: { titel: "Bitte einen Titel eingeben.", kunde: "Bitte einen Kunden auswählen.", status: "Bitte einen Status wählen." },
+  einsaetze: { auftrag: "Bitte einen Auftrag auswählen.", mitarbeiter: "Bitte einen Mitarbeiter auswählen.", geplanter_beginn: "Bitte den geplanten Beginn wählen.", geplantes_ende: "Bitte das geplante Ende wählen." },
+  rechnungen: { auftrag: "Bitte einen Auftrag auswählen.", betrag: "Bitte den Betrag eingeben.", waehrung: "Bitte die Währung wählen.", rechnungsdatum: "Bitte das Rechnungsdatum wählen.", faellig_am: "Bitte das Fälligkeitsdatum wählen." },
+  eingefrorene_plaene: { bezeichnung: "Bitte eine Bezeichnung eingeben.", zeitraum_von: "Bitte den Beginn des Zeitraums wählen.", zeitraum_bis: "Bitte das Ende des Zeitraums wählen." },
   // </custom:messages>
 };
 

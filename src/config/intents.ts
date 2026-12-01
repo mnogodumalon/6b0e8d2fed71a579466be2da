@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconFilePlus, IconCalendarEvent, IconCircleCheck, IconClockPlay, IconFileInvoice, IconCash } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,12 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/auftrag-anlegen', label: { de: 'Auftrag anlegen', en: 'Create job' }, icon: IconFilePlus, description: 'Kundenanfrage als Auftrag mit Kunde, Zeitraum und Preis anlegen' },
+  { path: '/intents/einsaetze-planen', label: { de: 'Einsätze planen', en: 'Plan assignments' }, icon: IconCalendarEvent, description: 'Mitarbeiter zu einem Auftrag einplanen, ohne Doppelbuchung' },
+  { path: '/intents/einsatz-bestaetigen', label: { de: 'Einsatz bestätigen', en: 'Confirm assignment' }, icon: IconCircleCheck, description: 'Einsätze des eigenen Teams als Teamleiter bestätigen' },
+  { path: '/intents/zeiten-erfassen', label: { de: 'Tatsächliche Zeiten erfassen', en: 'Record actual times' }, icon: IconClockPlay, description: 'Tatsächlichen Beginn und Ende eines Einsatzes eintragen' },
+  { path: '/intents/rechnung-schreiben', label: { de: 'Rechnung schreiben', en: 'Write invoice' }, icon: IconFileInvoice, description: 'Rechnung zu einem Auftrag mit Währung und Fälligkeit schreiben' },
+  { path: '/intents/zahlung-erfassen', label: { de: 'Zahlung erfassen', en: 'Record payment' }, icon: IconCash, description: 'Zahlungsdatum eintragen und Auftrag abschließen' },
   // </custom:intents>
 ];
 
@@ -52,7 +59,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with
